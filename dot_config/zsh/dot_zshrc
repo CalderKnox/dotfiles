@@ -69,9 +69,6 @@ bindkey -e
 WORDCHARS=${WORDCHARS//[\/]}
 
 
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' menu no
-
 # --------------------
 # Module configuration
 # --------------------
@@ -167,6 +164,11 @@ fi
 # 提前设置会被静默覆盖。
 HISTSIZE=100000
 SAVEHIST=50000
+
+# completion 的 zstyle 同理：completion 模块在 init 阶段无条件设置 menu select 与
+# matcher-list，提前设置会被覆盖，因此统一放到初始化之后。
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu no
 # }}} End configuration added by Zim Framework install
 
 
