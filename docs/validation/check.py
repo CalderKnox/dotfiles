@@ -734,6 +734,39 @@ class SourceChecks(Fixture):
         result = self.run_command([git, "check-ignore", "--no-index", "-q", blocked])
         self.assertEqual(result.returncode, 0, result.stderr)
 
+  def test_global_gitignore_claude_rules(self):
+    git = self.require("git")
+    self.ok(self.run_command([git, "init", "-q"]))
+    check_ignore = [
+      git,
+      "-c",
+      f"core.excludesfile={ROOT / 'dot_gitignore_global'}",
+      "check-ignore",
+      "--no-index",
+      "-q",
+    ]
+    for allowed in (
+      ".claude/settings.json",
+      ".claude/skills/example/SKILL.md",
+      ".claude/agents/reviewer.md",
+      ".claude/commands/check.md",
+      "nested/.claude/settings.json",
+      "nested/.claude/hooks/pre-tool.sh",
+    ):
+      with self.subTest(path=allowed):
+        result = self.run_command([*check_ignore, allowed])
+        self.assertEqual(result.returncode, 1, result.stderr)
+    for blocked in (
+      ".claude/settings.local.json",
+      "nested/.claude/settings.local.json",
+      ".claude/.cc-writes/",
+      ".claude/.cc-writes/trace.json",
+      "nested/.claude/.cc-writes/trace.json",
+    ):
+      with self.subTest(path=blocked):
+        result = self.run_command([*check_ignore, blocked])
+        self.assertEqual(result.returncode, 0, result.stderr)
+
   def test_chezmoi_source_boundaries_without_apply(self):
     tool = self.require("chezmoi")
     config = self.cwd / "empty.toml"
