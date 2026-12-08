@@ -186,6 +186,8 @@ zmodule hlissner/zsh-autopair
 # zmodule jeffreytse/zsh-vi-mode
 
 
+zmodule antoineco/zim-zoxide --if-command zoxide
+
 # <-- Normally new modules should be added here. Check each module documentation
 # for any caveats.
 

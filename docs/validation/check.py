@@ -644,14 +644,20 @@ class SourceChecks(Fixture):
       if line.strip() and not line.lstrip().startswith("#")
     ]
     self.assertIn("zmodule fzf --if-command fzf", active)
+    self.assertIn("zmodule antoineco/zim-zoxide --if-command zoxide", active)
     for line in active:
       tokens = shlex.split(line)
-      if len(tokens) >= 2 and tokens[0] == "zmodule" and tokens[1] in {"fzf", "zimfw/fzf"}:
-        with self.subTest(line=line):
-          self.assertTrue(
-            "--if-command" in tokens or "--if" in tokens,
-            f"optional fzf module must be guarded: {line}",
-          )
+      if len(tokens) >= 2 and tokens[0] == "zmodule":
+        module = tokens[1]
+        if module in {"fzf", "zimfw/fzf"}:
+          with self.subTest(line=line):
+            self.assertTrue(
+              "--if-command" in tokens or "--if" in tokens,
+              f"optional fzf module must be guarded: {line}",
+            )
+        elif module == "antoineco/zim-zoxide":
+          with self.subTest(line=line):
+            self.assertIn("--if-command zoxide", line)
 
   def test_git_lfs_filter_only_runs_for_attributed_files(self):
     git = self.require("git")
