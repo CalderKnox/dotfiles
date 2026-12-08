@@ -637,6 +637,22 @@ class SourceChecks(Fixture):
     self.assertIn("六个路由变量", onproxy)
     self.assertIn("set -gx no_proxy", onproxy)
 
+  def test_zimrc_optional_module_guards(self):
+    active = [
+      line.strip()
+      for line in (ZSH / "dot_zimrc").read_text().splitlines()
+      if line.strip() and not line.lstrip().startswith("#")
+    ]
+    self.assertIn("zmodule fzf --if-command fzf", active)
+    for line in active:
+      tokens = shlex.split(line)
+      if len(tokens) >= 2 and tokens[0] == "zmodule" and tokens[1] in {"fzf", "zimfw/fzf"}:
+        with self.subTest(line=line):
+          self.assertTrue(
+            "--if-command" in tokens or "--if" in tokens,
+            f"optional fzf module must be guarded: {line}",
+          )
+
   def test_git_lfs_filter_only_runs_for_attributed_files(self):
     git = self.require("git")
     self.stub("git-lfs", "sys.exit(23)")
