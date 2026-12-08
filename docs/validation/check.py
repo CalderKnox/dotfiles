@@ -645,10 +645,13 @@ class SourceChecks(Fixture):
     ]
     self.assertIn("zmodule fzf --if-command fzf", active)
     self.assertIn("zmodule antoineco/zim-zoxide --if-command zoxide", active)
+    self.assertIn("zmodule joke/zim-starship --if-command starship", active)
+    active_modules = set()
     for line in active:
       tokens = shlex.split(line)
       if len(tokens) >= 2 and tokens[0] == "zmodule":
         module = tokens[1]
+        active_modules.add(module)
         if module in {"fzf", "zimfw/fzf"}:
           with self.subTest(line=line):
             self.assertTrue(
@@ -658,6 +661,23 @@ class SourceChecks(Fixture):
         elif module == "antoineco/zim-zoxide":
           with self.subTest(line=line):
             self.assertIn("--if-command zoxide", line)
+        elif module == "joke/zim-starship":
+          with self.subTest(line=line):
+            self.assertIn("--if-command starship", line)
+    self.assertEqual(
+      active_modules
+      & {
+        "zimfw/prompt-pwd",
+        "zimfw/duration-info",
+        "zimfw/git-info",
+        "zimfw/asciiship",
+        "romkatv/powerlevel10k",
+        "sindresorhus/pure",
+      },
+      set(),
+      "only one prompt provider scheme should be active in dot_zimrc",
+    )
+    self.assertIn("joke/zim-starship", (ROOT / "docs/shell.md").read_text())
 
   def test_git_lfs_filter_only_runs_for_attributed_files(self):
     git = self.require("git")

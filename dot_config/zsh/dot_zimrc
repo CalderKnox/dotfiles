@@ -204,11 +204,26 @@ zmodule antoineco/zim-zoxide --if-command zoxide
 zmodule zimfw/termtitle
 
 # ------------------------------------------------------------------------------
-# 8.2 Starship is initialized in .zshrc when installed. Otherwise use Asciiship.
-zmodule zimfw/prompt-pwd --if '(( ! $+commands[starship] ))'
-zmodule zimfw/duration-info --if '(( ! $+commands[starship] ))'
-zmodule zimfw/git-info --if '(( ! $+commands[starship] ))'
-zmodule zimfw/asciiship --if '(( ! $+commands[starship] ))'
+# 8.2 Prompt Provider：仅选择一个方案。
+# ------------------------------------------------------------------------------
+
+# Scheme A: Asciiship（默认）
+# zmodule zimfw/prompt-pwd
+# zmodule zimfw/duration-info
+# zmodule zimfw/git-info
+# zmodule zimfw/asciiship
+
+# Scheme B: Starship
+# 启用时关闭 Scheme A 的四个模块。
+zmodule joke/zim-starship --if-command starship
+
+# Scheme C: Powerlevel10k
+# 启用时关闭 Scheme A 的四个模块。
+# zmodule romkatv/powerlevel10k
+
+# Scheme D: Pure
+# 启用时关闭 Scheme A 的四个模块。
+# zmodule sindresorhus/pure --source async.zsh --source pure.zsh
 
 
 # ==============================================================================
