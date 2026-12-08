@@ -159,7 +159,6 @@ alias ksys='kubectl -n kube-system'
 alias kctx='kubectl config current-context'
 alias kctxs='kubectl config get-contexts'
 
-alias format='biome format --write --files-max-size=10485760'
 # =============================================================================
 # 编辑器 (Neovim) —— EDITOR 契约
 # =============================================================================
@@ -327,7 +326,7 @@ update-all() {
     if (( $# > 0 )); then
         targets=("$@")
     else
-        targets=(brew zimfw tldr mise rustup uv pnpm pi)
+        targets=(${(k)tasks})
     fi
 
     # 全量预检：未知目标不得在前面的目标已更新后才被发现。
