@@ -467,7 +467,7 @@ class SourceChecks(Fixture):
 
   def test_tool_and_shell_documentation_matches_sources(self):
     mise = tomllib.loads((ROOT / "dot_config/mise/config.toml").read_text())["tools"]
-    labels = {"bun": "Bun", "deno": "Deno", "go": "Go", "java": "Java", "node": "Node.js", "pnpm": "pnpm"}
+    labels = {"bazelisk": "Bazelisk", "bun": "Bun", "deno": "Deno", "go": "Go", "java": "Java", "node": "Node.js", "pnpm": "pnpm"}
     for relative in ("docs/dev-tools.md", "docs/maintenance.md"):
       document = (ROOT / relative).read_text()
       for tool, version in mise.items():
@@ -637,6 +637,48 @@ class SourceChecks(Fixture):
     self.assertIn("六个路由变量", onproxy)
     self.assertIn("set -gx no_proxy", onproxy)
 
+  def test_zimrc_optional_module_guards(self):
+    active = [
+      line.strip()
+      for line in (ZSH / "dot_zimrc").read_text().splitlines()
+      if line.strip() and not line.lstrip().startswith("#")
+    ]
+    self.assertIn("zmodule fzf --if-command fzf", active)
+    self.assertIn("zmodule antoineco/zim-zoxide --if-command zoxide", active)
+    self.assertIn("zmodule joke/zim-starship --if-command starship", active)
+    active_modules = set()
+    for line in active:
+      tokens = shlex.split(line)
+      if len(tokens) >= 2 and tokens[0] == "zmodule":
+        module = tokens[1]
+        active_modules.add(module)
+        if module in {"fzf", "zimfw/fzf"}:
+          with self.subTest(line=line):
+            self.assertTrue(
+              "--if-command" in tokens or "--if" in tokens,
+              f"optional fzf module must be guarded: {line}",
+            )
+        elif module == "antoineco/zim-zoxide":
+          with self.subTest(line=line):
+            self.assertIn("--if-command zoxide", line)
+        elif module == "joke/zim-starship":
+          with self.subTest(line=line):
+            self.assertIn("--if-command starship", line)
+    self.assertEqual(
+      active_modules
+      & {
+        "zimfw/prompt-pwd",
+        "zimfw/duration-info",
+        "zimfw/git-info",
+        "zimfw/asciiship",
+        "romkatv/powerlevel10k",
+        "sindresorhus/pure",
+      },
+      set(),
+      "only one prompt provider scheme should be active in dot_zimrc",
+    )
+    self.assertIn("joke/zim-starship", (ROOT / "docs/shell.md").read_text())
+
   def test_git_lfs_filter_only_runs_for_attributed_files(self):
     git = self.require("git")
     self.stub("git-lfs", "sys.exit(23)")
@@ -732,6 +774,39 @@ class SourceChecks(Fixture):
     for blocked in (".vscode/launch.json", "dot_config/.vscode/settings.json"):
       with self.subTest(path=blocked):
         result = self.run_command([git, "check-ignore", "--no-index", "-q", blocked])
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+  def test_global_gitignore_claude_rules(self):
+    git = self.require("git")
+    self.ok(self.run_command([git, "init", "-q"]))
+    check_ignore = [
+      git,
+      "-c",
+      f"core.excludesfile={ROOT / 'dot_gitignore_global'}",
+      "check-ignore",
+      "--no-index",
+      "-q",
+    ]
+    for allowed in (
+      ".claude/settings.json",
+      ".claude/skills/example/SKILL.md",
+      ".claude/agents/reviewer.md",
+      ".claude/commands/check.md",
+      "nested/.claude/settings.json",
+      "nested/.claude/hooks/pre-tool.sh",
+    ):
+      with self.subTest(path=allowed):
+        result = self.run_command([*check_ignore, allowed])
+        self.assertEqual(result.returncode, 1, result.stderr)
+    for blocked in (
+      ".claude/settings.local.json",
+      "nested/.claude/settings.local.json",
+      ".claude/.cc-writes/",
+      ".claude/.cc-writes/trace.json",
+      "nested/.claude/.cc-writes/trace.json",
+    ):
+      with self.subTest(path=blocked):
+        result = self.run_command([*check_ignore, blocked])
         self.assertEqual(result.returncode, 0, result.stderr)
 
   def test_chezmoi_source_boundaries_without_apply(self):

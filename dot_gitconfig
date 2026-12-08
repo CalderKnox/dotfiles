@@ -17,7 +17,7 @@
 	clean = git-lfs clean -- %f
 
 [user]
-	name = azwpayne
+	name = calderknox
 	email = paynewu0719@gmail.com
 
 [init]

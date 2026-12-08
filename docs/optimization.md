@@ -161,7 +161,7 @@ Lua assert 后需要 cquit。已纠正这些假设再验证，不把测试设施
 - **README 版本表全部实测一致**：chezmoi v2.73.1 · zsh 5.9 · Fish 4.9.3 · fzf 0.74.5 · tmux 3.8 · Neovim 0.12.6；`mise` 的 `node = 24.19.0` 与已安装 v24.19.0 相符。
 - **`optimization.md` 的 tmux 插件 revision 表**四项（Catppuccin `b2f219c`、tmux-cpu `bcb110d`、tmux-battery `4383265`、TPM `e261deb`）与本地 checkout 逐一相符。
 - **无凭据泄露**：扫描全部 tracked 文件未发现 API key / token / 私钥；公开仓库的暴露面仅为 `dot_gitconfig` 中的个人邮箱与 localhost 代理（README 已提示 fork 前脱敏），`private_config` 仅含示例主机与密钥*名*。
-- **发现：维护者链接已失效**——账号由 `azwpayne` 更名为 `CalderKnox`（同一 repo id 1346001910；`github.com/azwpayne` 现为 404），而 `README.md:146` 的链接与 `dot_gitconfig:20` 的 `name` 仍指旧名。**因涉及公开身份，未擅自改动**，列为待决事项。
+- **发现：维护者链接与 Git 用户名曾指旧名（已更新）**——账号由 `azwpayne` 更名为 `CalderKnox`（同一 repo id 1346001910；`github.com/azwpayne` 现为 404）。审计当时 `README.md` 维护者链接与 `dot_gitconfig` 的 `user.name` 仍指旧名、未擅自改动；后续已由仓库所有者分别更新为 `CalderKnox` 与 `calderknox`。
 
 ### 自我纠错（再验证推翻了上一轮我自己写的文字）
 

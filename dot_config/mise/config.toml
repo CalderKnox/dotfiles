@@ -12,3 +12,4 @@ node = "24"  # Node.js pinned version (pnpm depends on Node; change this pin del
 pnpm = "latest"  # JS 包管理器 (高效磁盘利用)
 go = "latest"  # Go 工具链 (GOPATH 统一为 ~/.local/share/go，见 zsh/sdk.zsh 与 fish/00_env.fish)
 java = "temurin-21"
+bazelisk = "latest"
