@@ -45,6 +45,8 @@ zstyle ':zim:zmodule' use 'git'
 # Sets sane Zsh built-in environment options.
 # Zsh 基础选项、历史记录及通用环境行为。
 zmodule environment
+# Provides handy git aliases and functions.
+zmodule git
 zmodule wfxr/forgit
 zmodule unixorn/git-extra-commands
 
