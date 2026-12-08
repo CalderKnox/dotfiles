@@ -37,9 +37,12 @@ export HOMEBREW_NO_ENV_HINTS=1
 # History
 #
 
+# Zim 的 environment 模块只在 HISTFILE 未设置时才默认到 ~/.zhistory；这里显式接管，
+# 并把旧文件一次性迁移过来，避免已有历史在新文件名下不可见。
 HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
-HISTSIZE=100000
-SAVEHIST=50000
+if [[ ! -e $HISTFILE && -e ${ZDOTDIR:-$HOME}/.zhistory ]]; then
+  command mv -- "${ZDOTDIR:-$HOME}/.zhistory" "$HISTFILE"
+fi
 
 # Remove older command from the history if a duplicate is to be added.
 setopt HIST_IGNORE_ALL_DUPS
@@ -65,9 +68,6 @@ bindkey -e
 # Remove path separator from WORDCHARS.
 WORDCHARS=${WORDCHARS//[\/]}
 
-
-zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' menu no
 
 # --------------------
 # Module configuration
@@ -122,6 +122,15 @@ HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
 # ------------------
 
 ZIM_HOME=${ZDOTDIR:-${HOME}}/.zim
+# Zim 的 zimfw/homebrew 带 --if-command brew；brew 不在 PATH 时整个模块会被跳过，
+# compinit 前就缺少 Homebrew 的 site-functions（模块自身的 else 分支本可发现 brew）。
+# 这里在模块初始化前做最小 PATH 前置，完整 PATH 收敛仍在初始化之后。
+for _brew_prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
+  if [[ -x ${_brew_prefix}/bin/brew && ":$PATH:" != *":${_brew_prefix}/bin:"* ]]; then
+    path=(${_brew_prefix}/bin ${_brew_prefix}/sbin ${path})
+  fi
+done
+unset _brew_prefix
 # Download zimfw plugin manager if missing or empty (zero-byte on prior failure).
 # Robustness: curl → wget fallback, each checked for existence; failure cleans up
 # zero-byte file and prints colored error, avoiding cryptic zimfw init failure.
@@ -150,6 +159,16 @@ if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc} 
 fi
 # Initialize modules（init.zsh 尚未生成时跳过，待下次 zimfw 成功后再初始化）
 [[ -s ${ZIM_HOME}/init.zsh ]] && source ${ZIM_HOME}/init.zsh
+
+# HISTSIZE/SAVEHIST 必须晚于 Zim 初始化：environment 模块会无条件写入 20000/10000，
+# 提前设置会被静默覆盖。
+HISTSIZE=100000
+SAVEHIST=50000
+
+# completion 的 zstyle 同理：completion 模块在 init 阶段无条件设置 menu select 与
+# matcher-list，提前设置会被覆盖，因此统一放到初始化之后。
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu no
 # }}} End configuration added by Zim Framework install
 
 

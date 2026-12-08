@@ -1188,13 +1188,23 @@ class ZshHelpers(Fixture):
     self.assertEqual(list(self.cwd.glob("update-all.*")), [])
 
   def test_update_target_order(self):
-    self.stub("mise")
+    # 标题顺序与真实执行顺序都要校验：只比对 "Updating" 标题，会在打印与 dispatch 分离时
+    # 漏掉“标题按序、命令乱序”的回归。这里把全部目标都 stub 成可执行文件，用 TRACE 里
+    # 的实际调用序列（相邻重复压缩）反证执行顺序与声明一致。
+    for name in ("brew", "zimfw", "tldr", "mise", "rustup", "uv", "pnpm", "pi"):
+      self.stub(name)
     cases = (("", ["brew", "zimfw", "tldr", "mise", "rustup", "uv", "pnpm", "pi"]),
              ("rustup mise brew", ["rustup", "mise", "brew"]))
     for args, expected in cases:
       with self.subTest(args=args):
+        self.trace.unlink(missing_ok=True)
         result = self.shell(self.updater(), f"update-all {args}\n")
         self.assertEqual(re.findall(r"Updating (\w+)", self.ok(result)), expected)
+        invoked = []
+        for call in self.calls():
+          if not invoked or invoked[-1] != call[0]:
+            invoked.append(call[0])
+        self.assertEqual(invoked, expected)
 
   def test_update_pnpm_explicit_and_default(self):
     self.stub("pnpm")
