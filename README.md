@@ -128,6 +128,7 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 
 | 文档 | 内容 |
 | --- | --- |
+| [CHANGELOG.md](CHANGELOG.md) | 版本变更记录（Keep a Changelog 格式，当前按 Unreleased 累计） |
 | [docs/getting-started.md](docs/getting-started.md) | 安装步骤、必需/推荐/可选依赖、应用后验证清单 |
 | [docs/layout.md](docs/layout.md) | 全部源文件 → 目标路径映射、chezmoi 命名约定详解 |
 | [docs/shell.md](docs/shell.md) | Zsh 启动链路、Zim 模块、Starship 提示符、Fish 的角色 |
