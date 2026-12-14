@@ -74,7 +74,7 @@ for f in ~/.config/zsh/{aliases,fzf,sdk}.zsh ~/.config/zsh/.zshrc ~/.config/zsh/
 zsh -ic 'exit'                              # 干净启动无报错
 zsh -ic 'type ls df du; echo $EDITOR'       # 关键别名/变量（EDITOR=nvim）
 zsh -ic 'type auto-update update-all'       # 验证更新函数已加载（update-all 支持参数过滤、失败计数与耗时统计）
-# 注意：短别名 k 定义在 sdk.zsh 且仅当 kubectl 可用时才存在，无 kubectl 的机器上属预期缺失
+# 注意：短别名 k 在 aliases.zsh 无条件定义为 kubectl；sdk.zsh 仅在 kubectl 可用时注册补全、kubecolor 可用时着色，无 kubectl 时调用 k 失败属预期
 
 # Zim 插件管理器（改动 ~/.config/zsh/.zimrc 后；重启 shell 时 dot_zshrc 会按 -nt 时间戳自动重建 init.zsh）
 zsh -ic 'zimfw info'                        # 查看 zimfw 版本
