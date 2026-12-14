@@ -179,11 +179,6 @@ alias nvi='nvim'
 # =============================================================================
 alias cla='claude'
 alias cla-unsafe='claude --dangerously-skip-permissions'
-alias clp='opencode'
-alias clp_cfg='code ${HOME}/.config/opencode'
-alias clpconfig='code ${HOME}/.config/opencode'
-alias claconfig='code ${HOME}/.claude'
-alias cla_cfg='code ${HOME}/.claude'
 
 # =============================================================================
 # 开发与构建
@@ -248,8 +243,6 @@ ruff_auto() {
     ruff check --fix --exit-zero "$d" && ruff format "$d"
 }
 
-# 使用清华镜像安装 pip 包
-alias pip_tsinghua_mirror='python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple'
 # ⚠️ 破坏性操作（当前注释禁用，取消注释后才会定义 uv_resync）：删除 HOME 下 .venv 与 uv.lock 后重建并同步
 # 先检查 uv，且每一步失败即停止，避免依赖缺失或删除失败造成额外破坏。
 # 注意：fish 侧同名函数目标为当前目录（conf.d/20_dev.fish），两侧行为不同，勿混用。
@@ -298,7 +291,7 @@ y() {
 }
 
 # ---------------------------------------------------------------------------
-# update-all —— 声明式批量更新（8 目标：brew/rustup/tldr/uv/pnpm/mise/pi/zimfw）
+# update-all —— 声明式批量更新（目标：brew/rustup/tldr/uv/pnpm/mise/pi/zimfw）
 # 用法：update-all [targets...]  # 无参全量；有参按名过滤
 # 守卫与非直观逻辑：
 #   - tasks 为关联数组，声明式列出命令模板；targets 过滤时校验 Unknown target
