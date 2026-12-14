@@ -324,7 +324,8 @@ update-all() {
     if (( $# > 0 )); then
         targets=("$@")
     else
-        targets=(${(k)tasks})
+        # 关联数组不保留声明顺序；默认顺序必须显式列出，避免 ${(k)tasks} 的哈希顺序。
+        targets=(brew zimfw tldr mise rustup uv pnpm pi)
     fi
 
     # 全量预检：未知目标不得在前面的目标已更新后才被发现。
