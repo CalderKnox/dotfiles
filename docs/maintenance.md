@@ -171,7 +171,7 @@ HTTP/HTTPS 远程均生效），与 `private_dot_ssh/private_config` 的 `ProxyC
 ### Go / Python 路径强绑定个人环境
 
 - `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`（`dot_config/zsh/sdk.zsh`，与 fish `00_env.fish` 统一）
-- `pip` 清华镜像别名（`dot_config/zsh/aliases.zsh` 的 `pip_tsinghua_mirror`）、`uv` 镜像开关注释（`sdk.zsh`）
+- `uv` 镜像开关注释（`sdk.zsh`）
 
 新机器路径不一致时按需调整源文件后 `chezmoi diff` → `apply`。详见 [shell.md](shell.md) 与 `sdk.zsh` 注释。
 
