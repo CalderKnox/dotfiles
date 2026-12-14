@@ -179,6 +179,11 @@ alias nvi='nvim'
 # =============================================================================
 alias cla='claude'
 alias cla-unsafe='claude --dangerously-skip-permissions'
+alias clp='opencode'
+alias clp_cfg='code ${HOME}/.config/opencode'
+alias clpconfig='code ${HOME}/.config/opencode'
+alias claconfig='code ${HOME}/.claude'
+alias cla_cfg='code ${HOME}/.claude'
 
 # =============================================================================
 # 开发与构建
