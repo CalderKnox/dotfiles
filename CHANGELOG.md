@@ -65,3 +65,5 @@ This repository does not publish tagged releases yet, so changes accumulate unde
 - Remove the deleted `pip_tsinghua_mirror` reference from the maintenance guide
   (`c2f86aa`).
 - Add this changelog and index it in `README.md`.
+- Correct fzf initialization, update-all inventory, `k` alias, and Neovim colorscheme
+  statements across the configuration docs.
