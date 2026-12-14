@@ -189,8 +189,8 @@ if command -v zoxide >/dev/null 2>&1 && _init="$(zoxide init zsh)"; then eval "$
 if command -v mise >/dev/null 2>&1 && _init="$(mise activate zsh)"; then eval "$_init"; fi
 if command -v starship >/dev/null 2>&1 && _init="$(starship init zsh)"; then eval "$_init"; fi
 unset _init
-# fzf 的键位绑定/补全不再在此 eval：统一由 fzf.zsh 内带守卫的
-# `command -v fzf && eval "$(fzf --zsh)"` 初始化（唯一初始化点，避免双重加载）
+# fzf 的键位绑定/补全不在此处 eval：由 fzf.zsh 内带守卫的
+# `command -v fzf && eval "$(fzf --zsh)"` 与 Zim 的 fzf 模块分别初始化
 # brew shellenv 也不再在此 eval：Zim 的 zimfw/homebrew 模块（见 dot_zimrc）
 # 已在 init.zsh 阶段注入 HOMEBREW_PREFIX 等环境（早于下方 rustup 守卫），
 # 重复 eval 非幂等且多一次子进程开销

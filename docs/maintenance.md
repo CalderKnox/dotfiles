@@ -1,5 +1,7 @@
 # 维护指南
 
+[文档索引](../README.md) · [文件映射](layout.md) · [验证与回归](validation/README.md)
+
 ## 日常修改流程
 
 本仓库是 chezmoi 的源目录——**永远编辑源文件，不要直接改 `$HOME` 下的目标文件**（否则下次 `apply` 会被覆盖，产生漂移）。
@@ -74,7 +76,7 @@ for f in ~/.config/zsh/{aliases,fzf,sdk}.zsh ~/.config/zsh/.zshrc ~/.config/zsh/
 zsh -ic 'exit'                              # 干净启动无报错
 zsh -ic 'type ls df du; echo $EDITOR'       # 关键别名/变量（EDITOR=nvim）
 zsh -ic 'type auto-update update-all'       # 验证更新函数已加载（update-all 支持参数过滤、失败计数与耗时统计）
-# 注意：短别名 k 定义在 sdk.zsh 且仅当 kubectl 可用时才存在，无 kubectl 的机器上属预期缺失
+# 注意：短别名 k 在 aliases.zsh 无条件定义为 kubectl；sdk.zsh 仅在 kubectl 可用时注册补全、kubecolor 可用时着色，无 kubectl 时调用 k 失败属预期
 
 # Zim 插件管理器（改动 ~/.config/zsh/.zimrc 后；重启 shell 时 dot_zshrc 会按 -nt 时间戳自动重建 init.zsh）
 zsh -ic 'zimfw info'                        # 查看 zimfw 版本
@@ -171,7 +173,7 @@ HTTP/HTTPS 远程均生效），与 `private_dot_ssh/private_config` 的 `ProxyC
 ### Go / Python 路径强绑定个人环境
 
 - `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`（`dot_config/zsh/sdk.zsh`，与 fish `00_env.fish` 统一）
-- `pip` 清华镜像别名（`dot_config/zsh/aliases.zsh` 的 `pip_tsinghua_mirror`）、`uv` 镜像开关注释（`sdk.zsh`）
+- `uv` 镜像开关注释（`sdk.zsh`）
 
 新机器路径不一致时按需调整源文件后 `chezmoi diff` → `apply`。详见 [shell.md](shell.md) 与 `sdk.zsh` 注释。
 

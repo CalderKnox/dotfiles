@@ -1,5 +1,7 @@
 # 安装与快速开始
 
+[文档索引](../README.md) · [文件映射](layout.md) · [维护指南](maintenance.md)
+
 本文档说明如何在一台新的 macOS（Apple Silicon）机器上，用本仓库还原完整的开发环境。
 
 ## 1. 安装 Homebrew 与前置依赖（全部在 `chezmoi apply` 之前）
@@ -100,15 +102,15 @@ exec zsh   # 重启 shell 使全部配置生效（或重新打开终端）
 | `fish` / `pi` | `dot_config/fish/config.fish`（interactive 时初始化 Starship，插件由 `fish_plugins` 清单管理）、`dot_pi/**`（Pi 的四个 Git-allowlisted 配置；`.chezmoiignore` 只屏蔽已知运行时路径，其他本地 Pi 源文件仍可能部署；不提供沙箱）直接生效，均随 `apply` 写入 `$HOME`；本文档只覆盖 `zsh` 栈，其余见 [layout.md](layout.md) | 首次启动 `fish` / `pi` 时 |
 | Zim 框架 | `~/.config/zsh/.zshrc` 检测 `~/.zim/zimfw.zsh` 缺失时自动下载并 `zimfw init` 安装 `dot_zimrc` 中声明的全部模块（详见 `dot_config/zsh/dot_zimrc`） | 首次启动 `zsh` |
 | `PATH` / `brew` | 按 `dot_zshrc` 中守卫逻辑注入 Homebrew 与本地路径（前置 `~/bin` 等，cargo/rustup 按目录存在性守卫，详见 `dot_config/zsh/dot_zshrc`） | 每次启动 `zsh` |
-| `zoxide` / `mise` / `starship` / `fzf` | 按 `command -v` 守卫 `eval` 初始化，未安装静默跳过；`fzf` 键位绑定唯一收敛于 `fzf.zsh`（详见 `dot_zshrc` 与 `fzf.zsh`） | 每次启动 `zsh` |
+| `zoxide` / `mise` / `starship` / `fzf` | 按 `command -v` 守卫 `eval` 初始化，未安装静默跳过；`fzf` 键位由 Zim 的 `fzf` 模块与 `fzf.zsh` 初始化（详见 `dot_zshrc` 与 `fzf.zsh`） | 每次启动 `zsh` |
 | `zsh` 三模块 | 按序 `source ~/.config/zsh/aliases.zsh` → `fzf.zsh`（含 `fzf` 前缀探测与 `~/.cache/zsh/fzf_prefix` 缓存）→ `sdk.zsh`（`pnpm` / `Go` / `Rust` / `Docker` / `kubectl`，补全走 `~/.cache/zsh/` 缓存 + `zcompile`，均有守卫） | 每次启动 `zsh` |
 | Neovim | 首次运行 `nvim` 时 `lazy.nvim` 自动 `bootstrap` 并安装全部插件最新版（`lazy-lock.json` 已停止跟踪，需网络） | 首次运行 `nvim` |
 | `mise` 工具链 | `mise activate` 已挂接；按需执行 `mise install` 安装 `dot_config/mise/config.toml` 声明的工具（详见该文件） | 手动执行 |
 
 > `~/.config/zsh/.zshrc` 以显式逐文件 `source` 加载三模块（`aliases.zsh` → `fzf.zsh` → `sdk.zsh`），顺序即语义，不使用 glob（新掉 `.zsh` 文件不会静默改变加载集）；
 > 如需禁用 `sdk.zsh`，重命名/移除已部署文件（如 `mv ~/.config/zsh/sdk.zsh ~/.config/zsh/sdk.zsh.disabled`）
-> 或注释 `dot_zshrc` 中对应的 source 行。`fzf` 键位绑定只在 `fzf.zsh` 内
-> `eval "$(fzf --zsh)"` 一次，`~/.zshrc` 不再重复。详见 [shell.md](shell.md)。
+> 或注释 `dot_zshrc` 中对应的 source 行。`fzf` 键位在 `fzf.zsh` 内
+> `eval "$(fzf --zsh)"` 一次（Zim 的 `fzf` 模块另有一处初始化），`~/.zshrc` 不再重复。详见 [shell.md](shell.md)。
 
 ## 4. 依赖清单
 

@@ -1,5 +1,7 @@
 # Neovim：LazyVim 配置
 
+[文档索引](../README.md) · [配置说明](../dot_config/nvim/README.md) · [开发工具链](dev-tools.md)
+
 `dot_config/nvim/` 是 chezmoi 管理的静态 LazyVim 配置，部署到
 `~/.config/nvim/`。首次启动可能联网安装 lazy.nvim 与插件；离线验证不会执行这个
 bootstrap。当前验证使用 Neovim 0.12.6；本机 LazyVim 16.0.1 要求 Neovim ≥ 0.11.2

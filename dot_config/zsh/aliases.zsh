@@ -159,7 +159,6 @@ alias ksys='kubectl -n kube-system'
 alias kctx='kubectl config current-context'
 alias kctxs='kubectl config get-contexts'
 
-alias format='biome format --write --files-max-size=10485760'
 # =============================================================================
 # 编辑器 (Neovim) —— EDITOR 契约
 # =============================================================================
@@ -249,8 +248,6 @@ ruff_auto() {
     ruff check --fix --exit-zero "$d" && ruff format "$d"
 }
 
-# 使用清华镜像安装 pip 包
-alias pip_tsinghua_mirror='python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple'
 # ⚠️ 破坏性操作（当前注释禁用，取消注释后才会定义 uv_resync）：删除 HOME 下 .venv 与 uv.lock 后重建并同步
 # 先检查 uv，且每一步失败即停止，避免依赖缺失或删除失败造成额外破坏。
 # 注意：fish 侧同名函数目标为当前目录（conf.d/20_dev.fish），两侧行为不同，勿混用。
@@ -327,6 +324,7 @@ update-all() {
     if (( $# > 0 )); then
         targets=("$@")
     else
+        # 关联数组不保留声明顺序；默认顺序必须显式列出，避免 ${(k)tasks} 的哈希顺序。
         targets=(brew zimfw tldr mise rustup uv pnpm pi)
     fi
 

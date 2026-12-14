@@ -1,5 +1,7 @@
 # zsh 配置仓库
 
+[文档索引](../../README.md) · [Shell启动链路](../../docs/shell.md) · [维护指南](../../docs/maintenance.md)
+
 个人 zsh 配置模块集合。目标环境：**macOS (Apple Silicon) + Homebrew (`/opt/homebrew`) + zsh 5.9**。
 
 本仓库包含按模块拆分的配置文件；入口文件为 `dot_config/zsh/dot_zshrc`（部署为 `~/.config/zsh/.zshrc`，经 `symlink_dot_zshrc.tmpl` 在 `~/.zshrc` 建立符号链接兼容）。**各源码文件头部与内联注释为单一事实来源（SSOT）**，本文仅作高层索引与契约说明，不复述字段值与代码清单。
@@ -71,7 +73,7 @@ fzf 安装前缀的探测顺序、缓存文件位置（`~/.cache/zsh/fzf_prefix`
 
 ### 有守卫的可选组件（未安装时静默跳过）
 
-`pnpm`（tabtab 补全）、`docker`/`kubectl`+`kubecolor`（补全缓存于 `~/.cache/zsh/`，按二进制 stat 身份失效并使用带锁的 zcompile，二进制替换自动重建；`k` 通过 kubectl 回退）、krew、`~/.cargo/bin`（存在时直接加入 PATH；不 source `~/.cargo/env`）。`update-all` 的 7 目标 `brew`/`rustup`/`tldr`/`uv`/`mise`/`pi`/`zimfw` 逐项 `command -v` 守卫，未安装跳过、失败汇总并返回非零；其中 `brew cu` 由 `buo/homebrew-cask-upgrade` tap 提供，缺失时跳过该步骤。详见 `sdk.zsh` 与 `aliases.zsh` 源码。
+`pnpm`（tabtab 补全）、`docker`/`kubectl`+`kubecolor`（补全缓存于 `~/.cache/zsh/`，按二进制 stat 身份失效并使用带锁的 zcompile，二进制替换自动重建；`k` 通过 kubectl 回退）、krew、`~/.cargo/bin`（存在时直接加入 PATH；不 source `~/.cargo/env`）。`update-all` 的 8 目标 `brew`/`rustup`/`tldr`/`uv`/`pnpm`/`mise`/`pi`/`zimfw` 逐项 `command -v` 守卫，未安装跳过、失败汇总并返回非零；其中 `brew cu` 由 `buo/homebrew-cask-upgrade` tap 提供，缺失时跳过该步骤。详见 `sdk.zsh` 与 `aliases.zsh` 源码。
 
 ### 运行时工具（对应别名/函数调用时才需要）
 
@@ -80,8 +82,8 @@ fzf 安装前缀的探测顺序、缓存文件位置（`~/.cache/zsh/fzf_prefix`
 ## 注意事项
 
 1. **破坏性命令（当前禁用）**：`uv_resync` 的定义在 `aliases.zsh` 中以注释模板保留、**未启用**；若取消注释启用，它会先检查 uv 可用，随后删除 `~/.venv` 与 `~/uv.lock` 再执行 `uv sync`（目标是家目录路径而非当前项目），使用前请确认。Fish 侧同名函数当前同样为注释模板（目标为当前目录）。
-2. **`~/.config/zsh/.zshrc`（即仓库内 `dot_config/zsh/dot_zshrc`，兼容 `~/.zshrc` 符号链接）已收敛单一初始化点**：fzf 键位/补全仅在 `fzf.zsh` 内成功生成后 eval `fzf --zsh` 的完整输出一次，`dot_zshrc` 不再重复 eval；`sdk.zsh` 为无条件 `source` 但内部逐项守卫。详见 `dot_zshrc` 注释。
-3. **强绑定的个人路径与镜像**：`GOPATH`、`GOPROXY`、清华 pip 镜像别名、`ANDROID_NDK_HOME` 等以 `sdk.zsh`/`aliases.zsh` 源码为准。
+2. **`~/.config/zsh/.zshrc`（即仓库内 `dot_config/zsh/dot_zshrc`，兼容 `~/.zshrc` 符号链接）已收敛单一初始化点**：fzf 键位/补全由 `fzf.zsh` 与 Zim 的 `fzf` 模块共同初始化；`dot_zshrc` 不再重复 eval；`sdk.zsh` 为无条件 `source` 但内部逐项守卫。详见 `dot_zshrc` 注释。
+3. **强绑定的个人路径与镜像**：`GOPATH`、`GOPROXY`、`ANDROID_NDK_HOME` 等以 `sdk.zsh` 源码为准。
 4. **被别名替换的原生命令**：`ls→lsd`、`top→htop` 等见 `aliases.zsh`；交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，删除前或覆盖目标前会提示确认。
 
 ## 修改与验收流程

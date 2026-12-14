@@ -1,12 +1,14 @@
 # Shell 栈：Zsh / Zim / Starship / Fish
 
+[文档索引](../README.md) · [Zsh模块](../dot_config/zsh/README.md) · [终端配置](terminals.md)
+
 ## 启动链路
 
 交互式 zsh 启动时按以下顺序执行（`~/.zshrc` 经 `symlink_dot_zshrc.tmpl` 指向 `~/.config/zsh/.zshrc`，源码为 `dot_config/zsh/dot_zshrc`）。顺序即语义——同名定义后加载者生效；`k` 在 `aliases.zsh` 定义，`sdk.zsh` 提供可选着色和补全。
 
 1. **Zim 引导**：缺失时下载 zimfw，随后 `zimfw init` 生成并加载 `~/.zim/init.zsh`（含补全、高亮、自动建议等）。
 2. **PATH 注入**：前置 `~/bin`、Homebrew、`/usr/local/bin`、`~/.local/bin` 等，并按目录存在性守卫注入 cargo/rustup 路径。
-3. **工具初始化**：`zoxide` / `mise` / `starship` 按 `command -v` 守卫顺序 `eval` 初始化，未安装静默跳过；`brew shellenv` 由 Zim 的 `zimfw/homebrew` 模块在 init.zsh 阶段注入（早于 rustup 守卫，避免重复 eval）；`fzf` 键位绑定唯一收敛于 `fzf.zsh`（`~/.zshrc` 不再重复）。
+3. **工具初始化**：`zoxide` / `mise` / `starship` 按 `command -v` 守卫顺序 `eval` 初始化，未安装静默跳过；`brew shellenv` 由 Zim 的 `zimfw/homebrew` 模块在 init.zsh 阶段注入（早于 rustup 守卫，避免重复 eval）；`fzf` 键位由 Zim 的 `fzf` 模块（`dot_zimrc`）与 `fzf.zsh` 分别初始化；`~/.zshrc` 不再重复。
 4. **三模块加载**：依次 `source` `aliases.zsh`（导出 `$EDITOR`/`$VISUAL`）→ `fzf.zsh`（依赖 `$EDITOR` 的 Ctrl-G 绑定）→ `sdk.zsh`（缓存补全等）。
 5. **SDK 环境**：`sdk.zsh` 无条件加载，内部逐项守卫（kubectl/docker 补全缓存）。补全缓存按真实路径/stat 身份失效；每工具内建 flock 覆盖检查、发布与加载，compiled artifact 以最终源码名生成。
 
@@ -18,7 +20,7 @@
 
 Zim 模块由 `dot_config/zsh/dot_zimrc`（经 `symlink_dot_zimrc.tmpl` 部署为 `~/.zimrc` → `~/.config/zsh/.zimrc`）定义，按环境、提示符、补全、收尾四组组织，通过 `zimfw` 加载。核心包括基础环境（`environment`/`utility` 等）以及补全链（Homebrew 自适应路径、`zsh-completions`、`completion`、`fzf-tab`）。收尾模块为语法高亮、历史子串搜索与自动建议。提示符区（8.2）按方案组织：当前启用 Scheme B（`joke/zim-starship --if-command starship`），Scheme A（`prompt-pwd`/`duration-info`/`git-info`/`asciiship`）与备选 Scheme C/D（Powerlevel10k/Pure）已注释停用。完整清单、加载顺序与注释掉的未启用模块以 `dot_zimrc` 源码为唯一权威。
 
-> 已设置 `ZSH_AUTOSUGGEST_MANUAL_REBIND=1` 以提升末尾模块性能；历史的 `ZSH_HIGHLIGHT_HIGHLIGHTERS` 配置因子模块未启用而删除。
+> 已设置 `ZSH_AUTOSUGGEST_MANUAL_REBIND=1` 以提升末尾模块性能；`ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)` 保留在 `dot_zshrc`，但 `zsh-syntax-highlighting` 模块未启用（当前使用 fast-syntax-highlighting）。
 
 ## Starship 提示符（机器本地 starship.toml）
 
@@ -30,7 +32,7 @@ Starship 在 zsh（`dot_zimrc` 的 `joke/zim-starship --if-command starship` 与
 
 ### 前缀探测与缓存
 
-fzf 前缀按平台自适应探测（Apple Silicon `/opt/homebrew` → Intel `/usr/local` → `~/.fzf` → `/usr`），结果缓存至 `~/.cache/zsh/fzf_prefix` 并支持自愈重探；探测后按需追加至 `$PATH`，随后带守卫地 `eval "$(fzf --zsh)"` 初始化键位与补全。该 `eval` 是全链路中 fzf 键位的唯一初始化点。具体测试条件与缓存文件名以 `fzf.zsh` 为准。
+fzf 前缀按平台自适应探测（Apple Silicon `/opt/homebrew` → Intel `/usr/local` → `~/.fzf` → `/usr`），结果缓存至 `~/.cache/zsh/fzf_prefix` 并支持自愈重探；探测后按需追加至 `$PATH`，随后带守卫地 `eval "$(fzf --zsh)"` 初始化键位与补全。该 `eval` 是 `fzf.zsh` 内的初始化点；Zim 的 `fzf` 模块（`dot_zimrc`）也会加载同一套键位。具体测试条件与缓存文件名以 `fzf.zsh` 为准。
 
 ### 文件/目录列表命令
 
@@ -56,7 +58,7 @@ fzf 前缀按平台自适应探测（Apple Silicon `/opt/homebrew` → Intel `/u
 
 ### fzf-tab
 
-`Aloxaf/fzf-tab` 由 `dot_config/zsh/dot_zimrc` 经 zimfw 加载，`fzf.zsh` 仅保留 `zstyle` 配置（补全排序、描述格式、颜色、`fzf-preview`、`fzf-flags` 等）。完整 `zstyle` 列表以 `fzf.zsh` 为唯一权威。普通 fzf 动作使用 `sh -c`；fzf-tab 的 CLI flags 单独覆盖为 `zsh -f -c`，因为其预览初始化包含 Zsh 专属语法。
+`Aloxaf/fzf-tab` 由 `dot_config/zsh/dot_zimrc` 经 zimfw 加载，`fzf.zsh` 仅保留 `zstyle` 配置（补全排序、描述格式、颜色、`fzf-preview`、`fzf-flags` 等）。完整 `zstyle` 列表以 `fzf.zsh` 与 `dot_zshrc` 的 Zim 初始化后块为准（后者设置 `:completion:*` 的 `matcher-list` 与 `menu`，避免被 completion 模块覆盖）。普通 fzf 动作使用 `sh -c`；fzf-tab 的 CLI flags 单独覆盖为 `zsh -f -c`，因为其预览初始化包含 Zsh 专属语法。
 
 ## Fish 的角色
 

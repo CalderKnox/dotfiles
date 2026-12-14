@@ -1,5 +1,7 @@
 # 验证与回归
 
+[文档索引](../../README.md) · [维护指南](../maintenance.md) · [优化记录](../optimization.md)
+
 验证只读取仓库源码，使用临时目录、隔离 HOME/XDG 与 stub 命令。**不会**执行
 `chezmoi apply`、bootstrap 插件、运行真实更新器/进程 killer 或主动访问网络。
 私有 tmux socket 与 `nvim -u NONE -i NONE -n` 不连接用户现有实例。

@@ -1,5 +1,7 @@
 # 💤 LazyVim
 
+[Dotfiles](../../README.md) · [Neovim](../../docs/neovim.md) · [Validation](../../docs/validation/README.md)
+
 This static Neovim configuration is deployed by chezmoi from
 `dot_config/nvim/` to `~/.config/nvim/`. This README stays in the repository;
 `.chezmoiignore` excludes documentation from deployment.
@@ -24,7 +26,7 @@ Current local verification uses Neovim 0.12.6 / LuaJIT; the inspected LazyVim
   and `lua/plugins/`.
 - `lazyvim.json` declares the extras: language support, DAP, testing, editing,
   UI and Sidekick. Do not rely on an old hard-coded extras list in documentation.
-- `lua/plugins/colorscheme.lua` selects Catppuccin.
+- `lua/plugins/colorscheme.lua` selects Gruvbox.
 - `lua/plugins/mason.lua` extends the tool installation list.
 - `lua/plugins/sidekick.lua` disables NES, retaining the CLI integration.
 - `lua/config/options.lua` selects pyrefly for Python, scrolloff 8, a
