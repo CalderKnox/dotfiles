@@ -291,7 +291,7 @@ y() {
 }
 
 # ---------------------------------------------------------------------------
-# update-all —— 声明式批量更新（目标：brew/rustup/tldr/uv/pnpm/mise/pi/zimfw）
+# update-all —— 声明式批量更新（8 目标：brew/rustup/tldr/uv/pnpm/mise/pi/zimfw）
 # 用法：update-all [targets...]  # 无参全量；有参按名过滤
 # 守卫与非直观逻辑：
 #   - tasks 为关联数组，声明式列出命令模板；targets 过滤时校验 Unknown target
