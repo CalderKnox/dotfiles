@@ -1,5 +1,7 @@
 # 💤 LazyVim
 
+[Dotfiles](../../README.md) · [Neovim](../../docs/neovim.md) · [Validation](../../docs/validation/README.md)
+
 This static Neovim configuration is deployed by chezmoi from
 `dot_config/nvim/` to `~/.config/nvim/`. This README stays in the repository;
 `.chezmoiignore` excludes documentation from deployment.

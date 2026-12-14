@@ -1,5 +1,7 @@
 # 维护指南
 
+[文档索引](../README.md) · [文件映射](layout.md) · [验证与回归](validation/README.md)
+
 ## 日常修改流程
 
 本仓库是 chezmoi 的源目录——**永远编辑源文件，不要直接改 `$HOME` 下的目标文件**（否则下次 `apply` 会被覆盖，产生漂移）。

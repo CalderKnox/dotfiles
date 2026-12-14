@@ -1,5 +1,7 @@
 # Shell 栈：Zsh / Zim / Starship / Fish
 
+[文档索引](../README.md) · [Zsh模块](../dot_config/zsh/README.md) · [终端配置](terminals.md)
+
 ## 启动链路
 
 交互式 zsh 启动时按以下顺序执行（`~/.zshrc` 经 `symlink_dot_zshrc.tmpl` 指向 `~/.config/zsh/.zshrc`，源码为 `dot_config/zsh/dot_zshrc`）。顺序即语义——同名定义后加载者生效；`k` 在 `aliases.zsh` 定义，`sdk.zsh` 提供可选着色和补全。

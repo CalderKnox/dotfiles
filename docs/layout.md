@@ -1,5 +1,7 @@
 # 文件映射与命名约定
 
+[文档索引](../README.md) · [安装步骤](getting-started.md) · [部署验证](validation/README.md)
+
 本仓库是 chezmoi 的源目录（`~/.local/share/chezmoi`）。chezmoi 通过文件名前缀编码目标路径与属性，
 `chezmoi apply` 时按规则渲染到 `$HOME`。
 

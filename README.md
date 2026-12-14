@@ -1,14 +1,14 @@
 # Dotfiles
 
-
 基于 [chezmoi](https://www.chezmoi.io/) 管理的 macOS（Apple Silicon）个人开发环境配置。
 
-本仓库是 chezmoi 的**源目录**（source directory，位于 `~/.local/share/chezmoi`），
-通过 `chezmoi apply` 将文件渲染到 `$HOME` 下对应位置。主体为静态文件，仅有的模板是
-`symlink_dot_zshrc.tmpl` / `symlink_dot_zimrc.tmpl`（各一行，将 `~/.zshrc`/`~/.zimrc` 指向
-`~/.config/zsh/` 的 XDG 收敛），其余所见即所得；通过 `.chezmoiignore` 将根级与嵌套的
-`README.md` / `LICENSE`、`docs/`、`*.local` / `*.bak` 等仅供仓库查阅或本地覆盖的文件排除在
-部署之外，避免污染目标 HOME 目录。
+- **新机安装**　按[安装指南](docs/getting-started.md)准备依赖，执行 `chezmoi diff` 审阅变更后再运行 `chezmoi apply`。
+- **修改配置**　先查[文件映射](docs/layout.md)，在源目录中编辑，再按[验证指南](docs/validation/README.md)检查。
+- **同步更新**　查看[变更记录](CHANGELOG.md)，按[维护指南](docs/maintenance.md)处理本地差异。
+
+默认源目录为 `~/.local/share/chezmoi`。两个符号链接模板将 `~/.zshrc` 和 `~/.zimrc`
+指向 `~/.config/zsh/` 下的配置。部署时，`.chezmoiignore` 排除 Markdown 文档、许可文件、
+`docs/`、本地覆盖文件和备份。
 
 ## ✨ 特性总览
 
@@ -132,7 +132,7 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 | [docs/getting-started.md](docs/getting-started.md) | 安装步骤、必需/推荐/可选依赖、应用后验证清单 |
 | [docs/layout.md](docs/layout.md) | 全部源文件 → 目标路径映射、chezmoi 命名约定详解 |
 | [docs/shell.md](docs/shell.md) | Zsh 启动链路、Zim 模块、Starship 提示符、Fish 的角色 |
-| [docs/terminals.md](docs/terminals.md) | Ghostty 与 Alacritty 配置详解与键位表 |
+| [docs/terminals.md](docs/terminals.md) | Ghostty、Alacritty 与 kitty 的启动方式、主题与键位 |
 | [docs/neovim.md](docs/neovim.md) | LazyVim 结构、extras、键位、插件管理与升级 |
 | [docs/dev-tools.md](docs/dev-tools.md) | git / gh / mise / codex / pi agent 配置说明 |
 | [docs/maintenance.md](docs/maintenance.md) | 日常维护流程、常用命令、验收清单、常见问题 |

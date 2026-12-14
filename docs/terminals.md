@@ -1,5 +1,7 @@
 # 终端：Ghostty（主力）、Alacritty（备用）与 kitty
 
+[文档索引](../README.md) · [Shell启动链路](shell.md) · [安装步骤](getting-started.md)
+
 三套配置可独立安装、互不依赖；Ghostty 与 Alacritty 使用 `JetBrainsMonoNL Nerd Font Mono`，kitty 使用 `JetBrainsMono Nerd Font Mono`。Ghostty 为日常主力（支持热重载、Quick Terminal），Alacritty 为轻量备用，kitty 仅以增量个人配置 `kitty.local.conf` 入库作参考、不部署（目标机文件机器本地维护，在新机生成的默认 `kitty.conf` 末尾 `include` 引入即可，见下文）。各入口的 shell 配置为：Ghostty `command = direct:/bin/zsh -l`、Alacritty 经 Zsh 启动 `tmux`、kitty `shell = fish`；tmux 不覆盖 `default-shell` / `default-command`，由 tmux 根据启动环境选择默认登录 shell（终端模拟器使用固定路径）。
 
 > **分工**：本文件只解释终端模拟器自身的配置思路与日常使用，不重复具体数值。提示符与配色方案的完整定义（Starship `catppuccin_mocha`、powerline 格式与各段样式）见 [shell.md — Starship 提示符](shell.md#starship-提示符机器本地-starshiptoml)。所有实际配置值（字体、透明度、键位、配色等）一律以源文件为唯一权威：Ghostty 见 `dot_config/ghostty/config`，Alacritty 见 `dot_config/alacritty/alacritty.toml`，kitty 见 `dot_config/kitty/kitty.local.conf`。

@@ -1,5 +1,7 @@
 # 安装与快速开始
 
+[文档索引](../README.md) · [文件映射](layout.md) · [维护指南](maintenance.md)
+
 本文档说明如何在一台新的 macOS（Apple Silicon）机器上，用本仓库还原完整的开发环境。
 
 ## 1. 安装 Homebrew 与前置依赖（全部在 `chezmoi apply` 之前）
