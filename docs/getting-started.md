@@ -114,7 +114,7 @@ exec zsh         # 或重新打开终端
 | Neovim | 首次运行 `nvim` 时 `lazy.nvim` 自动 `bootstrap` 并安装全部插件最新版（`lazy-lock.json` 已停止跟踪，需网络） | 首次运行 `nvim` |
 | `mise` 工具链 | `mise activate` 已挂接；按需执行 `mise install` 安装 `dot_config/mise/config.toml` 声明的工具（详见该文件） | 手动执行 |
 
-> `~/.config/zsh/.zshrc` 以显式逐文件 `source` 加载三模块（`aliases.zsh` → `fzf.zsh` → `sdk.zsh`），顺序即语义，不使用 glob（新掉 `.zsh` 文件不会静默改变加载集）；
+> `~/.config/zsh/.zshrc` 以显式逐文件 `source` 加载三模块（`aliases.zsh` → `fzf.zsh` → `sdk.zsh`），顺序即语义，不使用 glob（新增 `.zsh` 文件不会静默改变加载集）；
 > 如需禁用 `sdk.zsh`，重命名/移除已部署文件（如 `mv ~/.config/zsh/sdk.zsh ~/.config/zsh/sdk.zsh.disabled`）
 > 或注释 `dot_zshrc` 中对应的 source 行。`fzf` 键位在 `fzf.zsh` 内
 > `eval "$(fzf --zsh)"` 一次（Zim 的 `fzf` 模块另有一处初始化），`~/.zshrc` 不再重复。详见 [shell.md](shell.md)。
@@ -167,7 +167,7 @@ brew install jadx scrcpy
 
 ### 可选组件（按 shell 守卫或调用时使用）
 
-Android NDK（`/opt/homebrew/share/android-ndk`）、Docker、`kubectl` / `kubecolor`、`pnpm`、`onproxy` 函数。Zsh 在 `kubectl` 存在时才定义 `k`，并在可用时用 `kubecolor` 包装 `kubectl`；Fish 同样在 `kubecolor` 可用时以函数包装 `kubectl`（故 `kg`/`kl`/`kd` 等 k8s 别名输出带色，与 zsh 一致），且 Fish 无条件定义 `k=kubecolor`，直接调用 `k` 需要安装 `kubecolor`。Zsh/Fish 会在 Cargo bin 目录存在时直接加入 PATH，不会 source `~/.cargo/env`。
+Android NDK（`/opt/homebrew/share/android-ndk`）、Docker、`kubectl` / `kubecolor`、`pnpm`、`onproxy` 函数。Zsh 与 Fish 都无条件定义 `k=kubectl`（`aliases.zsh` / `21_k8s.fish`），并仅在 `kubecolor` 可用时用它包装 `kubectl`（故 `kg`/`kl`/`kd` 等 k8s 别名输出带色，两侧一致），未安装时回退原生 `kubectl`；Zsh 的 `sdk.zsh` 另在 `kubectl` 可用时才注册补全。调用 `k` 只需要 `kubectl`，不要求 `kubecolor`（旧说法"Fish 无条件定义 `k=kubecolor`"已不成立）。Zsh/Fish 会在 Cargo bin 目录存在时直接加入 PATH，不会 source `~/.cargo/env`。
 
 ### 终端模拟器（二选一即可，建议都装）
 
@@ -191,7 +191,7 @@ chezmoi ignored                      # 确认 docs/、README.md 等在忽略列�
 for f in ~/.config/zsh/.zshrc ~/.config/zsh/*.zsh ~/.config/zsh/.zimrc; do zsh -n "$f" || exit 1; done # 语法检查无报错；逐文件（zsh -n 多文件传参时只查首个，实测）
 zsh -ic 'exit'                       # 干净启动无报错
 zsh -ic 'type k; echo $EDITOR'       # k -> kubectl（kubecolor 包装）；EDITOR=nvim
-                                     # 〔未装 kubectl 则跳过：type k 报 not found 属预期〕
+                                     # 〔未装 kubectl 时 type k 仍显示别名（k 无条件定义），调用 k 报 not found 属预期〕
 starship prompt                      # 渲染 powerline 提示符无报错〔未装 starship 则跳过本项〕
 
 # fzf（含前缀缓存）〔未装 fzf 则本组全部跳过〕
