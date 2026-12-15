@@ -242,6 +242,20 @@ class SourceChecks(Fixture):
     ignored = self.ok(self.run_command([self.require("git"), "check-ignore", *paths], cwd=ROOT))
     self.assertEqual(ignored.splitlines(), paths)
 
+  def test_tracked_credentials(self):
+    git = self.require("git")
+    names = self.ok(self.run_command([git, "ls-files", "-z"], cwd=ROOT))
+    sensitive = re.compile(r"(?:^|/)(?:private_)?(?:id_(?:rsa|ecdsa|ed25519)|auth\.json|"
+                           r"credentials(?:\.json)?|dot_netrc|dot_env|[^/]+\.(?:key|p12|pfx))$", re.I)
+    for name in names.split("\0"):
+      path = ROOT / name
+      if not name or path.is_symlink() or not path.is_file():
+        continue
+      with self.subTest(path=name):
+        self.assertIsNone(sensitive.search(name))
+        # Never include matching contents in test output.
+        self.assertIsNone(re.search(rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----", path.read_bytes()))
+
   def test_documentation_lists_fish_inventory(self):
     # 文档对 fish functions/、conf.d/、completions/ 的清单与计数必须与实际源文件一致，
     # 防止目录增删后文档漂移。
