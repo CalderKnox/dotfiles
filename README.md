@@ -137,7 +137,7 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 | [docs/layout.md](docs/layout.md) | 全部源文件 → 目标路径映射、chezmoi 命名约定详解 |
 | [docs/shell.md](docs/shell.md) | Zsh 启动链路、Zim 模块、Starship 提示符、Fish 的角色 |
 | [docs/terminals.md](docs/terminals.md) | Ghostty、Alacritty 与 kitty 的启动方式、主题与键位 |
-| [docs/neovim.md](docs/neovim.md) | LazyVim 结构、extras、键位、插件管理与升级 |
+| [docs/neovim.md](docs/neovim.md) | LazyVim 键位、插件管理与升级 |
 | [docs/dev-tools.md](docs/dev-tools.md) | git / gh / mise / codex / pi agent 配置说明 |
 | [docs/maintenance.md](docs/maintenance.md) | 日常维护流程、常用命令、验收清单、常见问题 |
 | [docs/validation/README.md](docs/validation/README.md) | 离线语法/部署边界/隔离回归检查 |

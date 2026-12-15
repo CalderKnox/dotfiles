@@ -22,26 +22,6 @@ The first Neovim launch bootstraps lazy.nvim and downloads plugins if missing.
 Current local verification uses Neovim 0.12.6 / LuaJIT; the inspected LazyVim
 16.0.1 requires Neovim ≥ 0.11.2. Check upstream requirements when upgrading.
 
-## Configuration
-
-- `init.lua` loads `config.lazy`; `lua/config/lazy.lua` imports LazyVim core
-  and `lua/plugins/`.
-- `lazyvim.json` declares the extras: language support, DAP, testing, editing,
-  UI and Sidekick. Do not rely on an old hard-coded extras list in documentation.
-- `lua/plugins/colorscheme.lua` selects Gruvbox.
-- `lua/plugins/mason.lua` extends the tool installation list.
-- `lua/plugins/sidekick.lua` disables NES, retaining the CLI integration.
-- `lua/config/options.lua` selects pyrefly for Python, scrolloff 8, a
-  120-column ruler, showmatch and `modeline=false`. Other options inherit upstream defaults.
-- `lua/config/keymaps.lua` adds one local mapping: Insert `jk` → Escape.
-- `lua/config/autocmds.lua` enables cursorline only in full Normal mode,
-  including correct recovery after Ctrl-C; its augroup is reload-idempotent.
-- `stylua.toml` configures two-space Lua formatting with width 120.
-
-Detailed architecture and validation contracts are in
-[docs/neovim.md](../../docs/neovim.md). All effective local values are determined
-by the JSON/Lua source, not copied keymap or plugin tables.
-
 ## Customization and updates
 
 Put plugin specs in `lua/plugins/`. Configure options and mappings in

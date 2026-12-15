@@ -9,32 +9,10 @@ bootstrap。当前验证使用 Neovim 0.12.6；本机 LazyVim 16.0.1 要求 Neov
 
 [TOC]
 
-## 架构与事实来源
+## 本地配置
 
-| 源文件 | 职责 |
-| --- | --- |
-| `init.lua` | `require("config.lazy")` |
-| `lua/config/lazy.lua` | bootstrap lazy.nvim，导入 `lazyvim.plugins` 与本地 `plugins` |
-| `lazyvim.json` | 23 个 extras 声明，包括语言、DAP、测试、编辑器与 Sidekick；完整列表以此文件为准 |
-| `lua/config/options.lua` | `lazyvim_python_lsp=pyrefly`、scrolloff 8、120 列标线、showmatch、禁用 modeline |
-| `lua/config/keymaps.lua` | 唯一的本地映射：Insert 模式 `jk` → Escape；其他映射沿用上游 |
-| `lua/config/autocmds.lua` | `HighlightCursorLine` 组；仅完整 Normal 模式显示 cursorline |
-| `lua/plugins/colorscheme.lua` | LazyVim 主题覆盖为 Gruvbox |
-| `lua/plugins/mason.lua` | Mason 工具列表，含 debugpy、typescript-language-server、yamlfmt、yamllint 和 rust-analyzer；其他工具由 extras 管理 |
-| `lua/plugins/sidekick.lua` | CLI-only：`nes.enabled=false`，不启用 Copilot NES LSP |
-| `stylua.toml` | 2 空格，120 列 |
-| `README.md` | 仓库内安装概览；不部署 |
-
-选项未在本地覆盖时由 LazyVim 或插件决定，不应将历史的 4 空格缩进、行号、剪贴板、
-搜索等描述当成本仓库保证。配置加载由 LazyVim 管理：options 较早加载；keymaps
-通常在 VeryLazy 阶段，autocmds 也可能在带文件启动时更早加载。
-
-## cursorline 契约
-
-旧的 InsertEnter/InsertLeave 实现会漏掉 Ctrl-C，因为它退出插入模式时不触发
-InsertLeave。现在根据 ModeChanged 的实际模式同步，并在加载和 WinEnter 时刷新
-window-local 选项。Insert、Replace、Visual、Ctrl-O 暂时 Normal 状态不显示高亮；
-完整 Normal（`mode(1)=="n"`）显示。重复 source 会清空并重建同一 augroup。
+[插件声明](../dot_config/nvim/lazyvim.json)与[本地覆盖](../dot_config/nvim/lua/plugins/)分别管理。
+插入模式按 `jk` 退出。按 Ctrl-C 退出时不会触发 InsertLeave，因此光标行高亮需要跟随模式变化。
 
 ## 插件与更新边界
 
@@ -56,5 +34,5 @@ python3 docs/validation/check.py --strict
 本地 options/keymaps/plugin specs 的运行时断言。测试启动 `nvim -u NONE -i NONE -n`，
 只加载指定源文件，**不会**安装或初始化真实 LazyVim 插件。
 
-详见 [离线验证](validation/README.md)、[优化报告](optimization.md) 和
+详见 [离线验证](validation/README.md)、[兼容性说明](optimization.md) 和
 [子目录安装概览](../dot_config/nvim/README.md)。

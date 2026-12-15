@@ -383,18 +383,27 @@ class SourceChecks(Fixture):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-  def test_neovim_documentation_contracts(self):
+  def test_neovim_source_contracts(self):
     config = ROOT / "dot_config/nvim"
-    doc = (ROOT / "docs/neovim.md").read_text()
     extras = json.loads((config / "lazyvim.json").read_text())["extras"]
+    self.assertEqual(len(extras), 23)
     self.assertEqual(len(extras), len(set(extras)))
-    self.assertIn(f"{len(extras)} 个 extras", doc)
-    for path in sorted((config / "lua/plugins").glob("*.lua")):
-      self.assertIn(path.name, doc)
+    for extra in extras:
+      self.assertRegex(extra, r"^lazyvim\.plugins\.extras(?:\.[\w-]+){2,}$")
     self.assertIn('colorcolumn = "120"', (config / "lua/config/options.lua").read_text())
-    self.assertIn("120 列", doc)
     self.assertEqual((config / "lua/config/keymaps.lua").read_text().count("vim.keymap.set("), 1)
-    self.assertIn("唯一的本地映射", doc)
+
+  def test_lua_source_layout(self):
+    config = ROOT / "dot_config/nvim"
+    style = tomllib.loads((config / "stylua.toml").read_text())
+    self.assertEqual(style["indent_type"], "Spaces")
+    for path in config.rglob("*.lua"):
+      for number, line in enumerate(path.read_text().splitlines(), 1):
+        with self.subTest(path=path.name, line=number):
+          prefix = line[:len(line) - len(line.lstrip())]
+          self.assertNotIn("\t", prefix)
+          self.assertEqual(len(prefix) % style["indent_width"], 0)
+          self.assertLessEqual(len(line), style["column_width"])
 
   def test_static_json_toml_and_git_config(self):
     # Parse only managed configurations; never discover/read runtime credentials.

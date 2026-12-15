@@ -472,8 +472,9 @@ assert(themes[1][1] == "ellisonleao/gruvbox.nvim")
 assert(themes[2][1] == "LazyVim/LazyVim" and themes[2].opts.colorscheme == "gruvbox")
 assert(dofile(config .. "/lua/plugins/sidekick.lua")[1].opts.nes.enabled == false)
 local tools = dofile(config .. "/lua/plugins/mason.lua")[1].opts.ensure_installed
-assert(vim.tbl_contains(tools, "debugpy"))
-assert(vim.tbl_contains(tools, "rust-analyzer"))
+for _, tool in ipairs({ "luacheck", "debugpy", "typescript-language-server", "yamlfmt", "yamllint", "rust-analyzer" }) do
+  assert(vim.tbl_contains(tools, tool), tool)
+end
 vim.cmd("qa!")
 """.replace("CONFIG", json.dumps(str(config)))
       )
