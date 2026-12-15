@@ -72,8 +72,6 @@ Zsh 是 Ghostty 的登录 shell：Ghostty 以 `command = direct:/bin/zsh -l` 启
 
 ## 双侧别名与运行环境
 
-当 `biome` 在 `PATH` 中时，Fish 的 `format <文件路径>` 会将格式化结果写回文件，单个文件大小上限为 10 MiB。Zsh 未定义该别名，可直接运行 `biome format --write --files-max-size=10485760 <文件路径>`。
-
 Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次 pip 安装指定清华镜像。
 
 Fish 与 Zsh 共享常用个人别名，包括 Go 6 个、Maven 5 个、pip 5 个、pnpm 5 个、Cargo 6 个、数据库 2 个（共 29 个），以及两套 AI 配置入口名称。`k` 和 `kk` 通过 `kubectl`，安装 `kubecolor` 时两侧均使用彩色包装；未安装时回退到原生 kubectl。`ruff_auto [dir]` 在两侧接受相同目标。

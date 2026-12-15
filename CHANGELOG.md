@@ -59,9 +59,7 @@ merging any older entries into `.zsh_history`.
 ### Removed
 
 - mise no longer manages pnpm. The optional `update-all pnpm` target remains ([`80487d7`][80487d7]).
-- Zsh: remove the `format` alias ([`826d53c`][826d53c]). Fish restored it after
-  [`209dc1d`][209dc1d]. See the [shell guide](docs/shell.md#双侧别名与运行环境)
-  for the equivalent Biome command.
+- Fish and Zsh no longer define the Biome `format` alias.
 - Zsh: `pip_tsinghua_mirror` alias; Fish keeps it ([`d54c87f`][d54c87f], [`a48592c`][a48592c]).
 - Pi: `defaultModel` and `defaultThinkingLevel` overrides ([`cc5c484`][cc5c484]).
 - Neovim: drop the Biome TypeScript extra ([`d7bfa71`][d7bfa71]) and trim the Mason
@@ -130,7 +128,6 @@ merging any older entries into `.zsh_history`.
 [7d1f82f]: https://github.com/CalderKnox/dotfiles/commit/7d1f82fb8e0e89d4d673aa99e9d5b1d43a49c0f5
 [3ba068d]: https://github.com/CalderKnox/dotfiles/commit/3ba068d72c55ed78ac460e0887a47571cc0344cd
 [cd9d1ad]: https://github.com/CalderKnox/dotfiles/commit/cd9d1addb4274cb2ea5b5b309fb739fa3c8d6f3b
-[826d53c]: https://github.com/CalderKnox/dotfiles/commit/826d53c837f304e5ea45ebc84de4053293f109ff
 [d54c87f]: https://github.com/CalderKnox/dotfiles/commit/d54c87f6f648d6eaf68f83e7f7813d2fad9f0ac3
 [cc5c484]: https://github.com/CalderKnox/dotfiles/commit/cc5c484ecd9b59723d9e85313ef2ee3b2f88d8f2
 [d7bfa71]: https://github.com/CalderKnox/dotfiles/commit/d7bfa7192eb72890af713e4e6e432ea5890ebdc4
@@ -143,7 +140,6 @@ merging any older entries into `.zsh_history`.
 [70c1e2f]: https://github.com/CalderKnox/dotfiles/commit/70c1e2f8a6b46851fc06bfc252a540c4d111d600
 [a48592c]: https://github.com/CalderKnox/dotfiles/commit/a48592c06347a937df6ad392ea87a69ba3da4f75
 [80487d7]: https://github.com/CalderKnox/dotfiles/commit/80487d77e65949061be918cae1d86ba8a7a38095
-[209dc1d]: https://github.com/CalderKnox/dotfiles/commit/209dc1d86b400b255f828b83a0eaa2125b23b606
 [dcecebe]: https://github.com/CalderKnox/dotfiles/commit/dcecebeced3d5f027fefd64ba2254c079ba262df
 [c0c2377]: https://github.com/CalderKnox/dotfiles/commit/c0c2377e8bedeacffb053264fa54abb530d0f7f2
 [ef6afcf]: https://github.com/CalderKnox/dotfiles/commit/ef6afcf98f6de45e0e8ab9005cfab34025b64278
