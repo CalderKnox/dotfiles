@@ -4,6 +4,10 @@
 
 ## 启动链路
 
+Zsh 使用 `${ZDOTDIR:-$HOME}/.zsh_history`，不会自动迁移旧的 `.zhistory`。
+历史容量在 Zim 启动前设置，environment 模块可能覆盖它。可用 `echo "$HISTSIZE $SAVEHIST"` 查看生效值。
+若要加载 Homebrew 模块，请确保启动 Zsh 前 `PATH` 中已有 `brew`。
+
 交互式 zsh 启动时按以下顺序执行（`~/.zshrc` 经 `symlink_dot_zshrc.tmpl` 指向 `~/.config/zsh/.zshrc`，源码为 `dot_config/zsh/dot_zshrc`）。顺序即语义——同名定义后加载者生效；`k` 在 `aliases.zsh` 定义，`sdk.zsh` 提供可选着色和补全。
 
 1. **Zim 引导**：缺失时下载 zimfw，随后 `zimfw init` 生成并加载 `~/.zim/init.zsh`（含补全、高亮、自动建议等）。
@@ -58,7 +62,7 @@ fzf 前缀按平台自适应探测（Apple Silicon `/opt/homebrew` → Intel `/u
 
 ### fzf-tab
 
-`Aloxaf/fzf-tab` 由 `dot_config/zsh/dot_zimrc` 经 zimfw 加载，`fzf.zsh` 仅保留 `zstyle` 配置（补全排序、描述格式、颜色、`fzf-preview`、`fzf-flags` 等）。完整 `zstyle` 列表以 `fzf.zsh` 与 `dot_zshrc` 的 Zim 初始化后块为准（后者设置 `:completion:*` 的 `matcher-list` 与 `menu`，避免被 completion 模块覆盖）。普通 fzf 动作使用 `sh -c`；fzf-tab 的 CLI flags 单独覆盖为 `zsh -f -c`，因为其预览初始化包含 Zsh 专属语法。
+`Aloxaf/fzf-tab` 由 `dot_config/zsh/dot_zimrc` 经 zimfw 加载，`fzf.zsh` 仅保留 `zstyle` 配置（补全排序、描述格式、颜色、`fzf-preview`、`fzf-flags` 等）。完整 `zstyle` 列表以 `fzf.zsh` 与 `dot_zshrc` 的 配置为准。`dot_zshrc` 在 Zim 加载前设置 `matcher-list` 和 `menu`，completion 模块可能覆盖这两项。普通 fzf 动作使用 `sh -c`；fzf-tab 的 CLI flags 单独覆盖为 `zsh -f -c`，因为其预览初始化包含 Zsh 专属语法。
 
 ## Fish 的角色
 
