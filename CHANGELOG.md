@@ -5,6 +5,8 @@
 Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The repository has no tagged releases yet.
 
+[TOC]
+
 ## Unreleased
 
 **Before updating**, run `chezmoi diff`. Install pnpm separately if needed.
@@ -32,9 +34,6 @@ merging any older entries into `.zsh_history`.
 
 - The [quick start](README.md) and [installation guide](docs/getting-started.md)
   now show how to preview changes with `chezmoi diff` before the first apply.
-- [Repository guidelines](AGENTS.md) now link to each section, the file mapping,
-  and the validation guide.
-
 - Fish restores `format` (Biome writes files up to 10 MiB) and
   `pip_tsinghua_mirror` (one pip install via the Tsinghua mirror) ([`a48592c`][a48592c]).
 - Zsh sets history limits and completion styles before Zim, so modules can
@@ -75,6 +74,11 @@ merging any older entries into `.zsh_history`.
 - `update-all`: state the eight-target count in the function comment ([`cb7de7d`][cb7de7d]).
 
 ### Documentation
+
+- Add `[TOC]` markers to the Markdown guides for readers that generate a table
+  of contents. The [README](README.md) links directly to [Unreleased](#unreleased).
+- Link the [repository guidelines](AGENTS.md) to the [file mapping](docs/layout.md)
+  and [validation guide](docs/validation/README.md).
 
 - Document the five-stage CI acceptance pipeline ([`6afd382`][6afd382]).
 - Remove the stale `ci.yaml` line reference from the optimization notes ([`e5a761a`][e5a761a]).
