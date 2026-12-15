@@ -43,6 +43,7 @@ dot_pi/**/sessions/
 # --- 审计/测试残留（防复发，替代本地 .git/info/exclude）---
 .tmp-empty-config.toml
 __pycache__/
+xcrun_db
 *.pyc
 
 # --- Fish — Fisher 生成与机器本地状态 ---

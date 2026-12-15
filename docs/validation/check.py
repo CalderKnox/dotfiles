@@ -237,6 +237,11 @@ class SourceChecks(Fixture):
       with self.subTest(document="docs/validation/README.md", token=token):
         self.assertIn(token, validation_docs)
 
+  def test_xcrun_cache_is_untracked(self):
+    paths = ["xcrun_db", "docs/validation/xcrun_db"]
+    ignored = self.ok(self.run_command([self.require("git"), "check-ignore", *paths], cwd=ROOT))
+    self.assertEqual(ignored.splitlines(), paths)
+
   def test_documentation_lists_fish_inventory(self):
     # 文档对 fish functions/、conf.d/、completions/ 的清单与计数必须与实际源文件一致，
     # 防止目录增删后文档漂移。
@@ -1093,6 +1098,7 @@ class SourceChecks(Fixture):
       ("**/*.log*", "dot_config/nested/run.log", ".config/nested/run.log"),
       ("**/*.log*", "dot_config/nested/run.log.1", ".config/nested/run.log.1"),
       ("**/*.md", "dot_config/nested/notes.md", ".config/nested/notes.md"),
+      ("**/xcrun_db", "dot_config/nested/xcrun_db", ".config/nested/xcrun_db"),
       ("**/LICENSE", "dot_config/nested/LICENSE", ".config/nested/LICENSE"),
       ("**/*token*", "dot_config/nested/my-token.txt", ".config/nested/my-token.txt"),
       ("**/*secret*", "dot_config/nested/db.secret", ".config/nested/db.secret"),

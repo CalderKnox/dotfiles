@@ -48,6 +48,7 @@ docs/
 # 构建产物与依赖（体积大 / 可重建）
 # `**/` 前缀必需：裸 `node_modules/` / `.pnpm-store/` 只锚定仓库根，嵌套依赖目录仍会部署
 **/node_modules/
+**/xcrun_db
 **/.pnpm-store/
 
 # codex 配置含机器本地状态（cc-switch 注入 provider、hooks/projects trust），由各机本地维护，不入部署
