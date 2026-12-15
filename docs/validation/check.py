@@ -17,6 +17,9 @@ import time
 import unittest
 from pathlib import Path
 
+if sys.version_info < (3, 11):
+  raise SystemExit(f"Validation requires Python 3.11+, found {sys.version.split()[0]} at {sys.executable}")
+
 import tomllib
 
 # Avoid leaving imported test bytecode inside the chezmoi source tree.
@@ -1826,6 +1829,8 @@ if __name__ == "__main__":
       print("Strict validation requires every parser/runtime; skipped tests are failures.", file=sys.stderr)
     sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
   # Named unittest selections remain supported; the default includes integration checks.
-  for name in ("FishRuntime", "ZshRuntime", "NeovimRuntime", "TmuxRuntime", "AliasRuntime"):
-    globals()[name] = getattr(runtime_checks, name)
+  for name, candidate in vars(runtime_checks).items():
+    if isinstance(candidate, type) and candidate.__module__ == runtime_checks.__name__ and issubclass(candidate, Fixture):
+      globals()[name] = candidate
+  del candidate
   unittest.main(verbosity=2)
