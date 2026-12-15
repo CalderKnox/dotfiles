@@ -72,7 +72,7 @@ Zsh 是 Ghostty 的登录 shell：Ghostty 以 `command = direct:/bin/zsh -l` 启
 
 ## 双侧别名与运行环境
 
-Fish 和 Zsh 都已移除 `format` 别名。若项目使用 Biome，且 `biome` 在 `PATH` 中，可直接运行 `biome format --write --files-max-size=10485760 <文件路径>` 将格式化结果写回指定文件。
+当 `biome` 在 `PATH` 中时，Fish 的 `format <文件路径>` 会将格式化结果写回文件，单个文件大小上限为 10 MiB。Zsh 未定义该别名，可直接运行 `biome format --write --files-max-size=10485760 <文件路径>`。
 
 Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次 pip 安装指定清华镜像。
 
