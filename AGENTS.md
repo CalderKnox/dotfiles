@@ -1,4 +1,4 @@
-# [Repository Guidelines](https://agents.md/)
+# [Repository Guidelines](https://agents.md)
 
 [TOC]
 

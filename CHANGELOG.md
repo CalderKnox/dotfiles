@@ -80,7 +80,8 @@ merging any older entries into `.zsh_history`.
   of contents. The [README](README.md) links directly to [Unreleased](#unreleased)
   ([`c0c2377`][c0c2377], [`ef6afcf`][ef6afcf], [`9170da4`][9170da4], [`51ccb24`][51ccb24]).
 - Link the [repository guidelines](AGENTS.md) to the [file mapping](docs/layout.md)
-  and [validation guide](docs/validation/README.md) ([`0872029`][0872029]).
+  and [validation guide](docs/validation/README.md), and use the canonical
+  [agents.md](https://agents.md) destination ([`0872029`][0872029]).
 - Document the five-stage CI acceptance pipeline ([`6afd382`][6afd382]).
 - Remove the stale `ci.yaml` line reference from the optimization notes ([`e5a761a`][e5a761a]).
 - Remove the deleted `pip_tsinghua_mirror` reference from the maintenance guide
