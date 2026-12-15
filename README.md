@@ -39,11 +39,13 @@
 
 ### 新机器安装
 
-先把本仓库推送到你自己的 Git 远程，然后：
+按[安装指南](docs/getting-started.md)准备依赖。如果使用自己的副本，请替换仓库地址。
 
 ```bash
-chezmoi init --apply <user>/<repo>   # 克隆源目录并立即应用
-exec zsh                             # 重启 shell
+chezmoi init https://github.com/CalderKnox/dotfiles.git
+chezmoi diff     # 检查将被覆盖的本地配置
+chezmoi apply    # 确认无误后应用
+exec zsh          # 重启 shell
 ```
 
 首次启动 Zsh 会自动下载 [zimfw](https://github.com/zimfw/zimfw) 并初始化模块；
