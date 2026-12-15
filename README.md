@@ -99,7 +99,7 @@ zsh 和 fish 均支持以下命令：
 | [docs/optimization.md](docs/optimization.md) | tmux 插件验证版本与兼容性取舍 |
 | [dot_config/zsh/README.md](dot_config/zsh/README.md) | Zsh 函数速查与依赖 |
 | [dot_config/nvim/README.md](dot_config/nvim/README.md) | Neovim/LazyVim 使用说明 |
-| [AGENTS.md](AGENTS.md) | 仓库协作约定：目录结构、验证命令、命名风格、提交与安全边界 |
+| [验证数据](docs/validation/context-audit.json) | 指令清单、盲评与文件读取记录 |
 
 
 ## 🔒 安全与隐私

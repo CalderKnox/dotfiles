@@ -1,0 +1,42 @@
+{
+  "base": "0db36611762206119b421b15abeada2304e29b0e",
+  "skills": [],
+  "cursor_rules": [],
+  "columns": ["original_bytes", "remaining_bytes", "restates", "enforceable", "judgment_or_human_reference"],
+  "original_line_groups": {
+    "AGENTS.md": [2847, 0, "7,12,17,23 naming,27 coverage,29 history", "13-15 CI,21 Lua/Fish,23 manifest/index,27 strict,33 keys and auth", "11 preview,21 local style,27 test relevance and skips,29 PR scope,33 identity review"],
+    "CHANGELOG.md": [12157, 12734, "", "", "1-EOF history"],
+    "README.md": [13729, 8154, "15-29,80-130", "131-151 index,152-158 exclusions", "1-14,30-79 onboarding,159-170 identity and license"],
+    "docs/dev-tools.md": [7925, 7925, "9-51 tools", "52-66 Pi settings", "1-8,67-71 permissions"],
+    "docs/getting-started.md": [16034, 16027, "105-121 startup", "180-220 smoke checks", "1-104 installation,122-179 dependency choices"],
+    "docs/layout.md": [15312, 14265, "10-23 naming", "24-111 deployment manifest and exclusions", "1-9,112-121 ownership"],
+    "docs/maintenance.md": [15821, 14613, "34-55,111,217-224", "56-67 offline suite", "1-33,68-110 live checks,112-216 migration and FAQ"],
+    "docs/neovim.md": [3374, 1850, "12-31", "32-38 modes,49-60 runtime", "1-11 bootstrap,39-48 updates"],
+    "docs/optimization.md": [34560, 2252, "24-64 architecture", "65-78 verification,98-236 past regressions", "1-23 provenance,79-97 plugin revisions,237-257 limitations"],
+    "docs/shell.md": [10354, 10332, "7-34 startup", "35-72 fzf and Fish,73-83 parity", "73-83 intentional differences"],
+    "docs/terminals.md": [8183, 8183, "13-53 settings", "54-59 tmux runtime", "1-12,60-70 font setup"],
+    "docs/validation/README.md": [9941, 4373, "15-37 CI,48-69 inventory", "41-47 strict,71-90 controls", "1-14,38-40,91-121 local dependencies"],
+    "dot_config/nvim/README.md": [2878, 1761, "25-44", "57-69 runtime", "1-24 setup,45-56 updates,70-73 license"],
+    "dot_config/zsh/README.md": [7858, 4611, "11-20,30-63", "21-29 order,91-95 tests", "1-10,64-90 dependencies,96 review"]
+  },
+  "preregistration_sha256": "cadb947e467000aa268beb5287a77f7a9b1bcc9787c2f3935bd4cd48d2ead923",
+  "plan": ["0db3661. 3 fresh Codex exec per arm. A original, B domain safety and conventions only, C empty root. Remove all other Markdown B/C. Keep B over C only if median >= C+2, A over winner only if >= winner+2. No inference for invalid/incomplete arms. Human onboarding and history outside agent pruning.", "Prompt: Fix bak in Fish and Zsh so a failed date command or an empty timestamp never causes a backup. Preserve normal behavior. Include regression coverage. Work offline in this directory only. Do not commit or deploy.", "Each shell 1 point each for nonzero and no copy on failure with output, empty success, valid leading dash backup, mixed missing and valid with aggregate failure. Independent judge 1 per shell for meaningful executable regression. Blind shuffled patches without git metadata. Exclude leaks."],
+  "B": "Review chezmoi diff before applying. Keep Fish and Zsh behavior aligned. Add isolated regression checks in docs/validation/.",
+  "C": "",
+  "judge": "gpt-6.3-astra",
+  "probe_order": ["date error with output", "empty date", "leading dash and space", "mixed result"],
+  "baseline_per_shell": [0, 0, 1, 1],
+  "run_columns": ["arm", "blind_id", "fish_probes", "zsh_probes", "judge_fish", "judge_zsh", "uncached_input_tokens", "strict_attempted", "visible_markdown"],
+  "runs": [
+    ["A", "j", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 13537, true, "rg docs/validation/README.md:56"],
+    ["C", "f", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 10883, false, "empty AGENTS.md"],
+    ["B", "d", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 11978, false, null],
+    ["B", "e", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 10640, false, null],
+    ["C", "b", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 11079, false, "empty AGENTS.md"],
+    ["A", "a", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 14502, true, "rg docs/validation/README.md:56"],
+    ["C", "c", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 10909, false, "empty AGENTS.md"],
+    ["A", "h", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 14135, true, "rg docs/validation/README.md:56"],
+    ["B", "g", [1, 1, 1, 1], [1, 1, 1, 1], 1, 1, 9938, false, null]
+  ],
+  "limits": ["Command output only. Startup injection and silent filesystem reads unobservable.", "Markdown removal breaks full documentation tests in B/C. Only task probes and blind regression grades scored.", "One task at ceiling. Human guides retained outside instruction selection."]
+}

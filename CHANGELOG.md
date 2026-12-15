@@ -15,6 +15,9 @@ merging any older entries into `.zsh_history`.
 
 ### Added
 
+- Validation now checks tracked private keys and common credential filenames,
+  the README index, Lua layout, LazyVim extras and all required Mason tools.
+
 - Zsh: persistent shared history with `HISTSIZE=100000`, `SAVEHIST=50000`,
   `EXTENDED_HISTORY`, and `SHARE_HISTORY` ([`ab13239`][ab13239]).
 - Zsh: case-insensitive completion matching with the selection menu disabled ([`c84c5b6`][c84c5b6]).
@@ -31,6 +34,10 @@ merging any older entries into `.zsh_history`.
 - `update-all`: `pnpm update -g` target ([`d45bd9e`][d45bd9e]).
 
 ### Changed
+
+- Runtime test classes are discovered automatically. Python versions below 3.11
+  now fail with an explicit version diagnostic.
+- Git and chezmoi both ignore the macOS `xcrun_db` cache.
 
 - The [quick start](README.md) and [installation guide](docs/getting-started.md)
   now show how to preview changes with `chezmoi diff` before the first apply
@@ -58,6 +65,10 @@ merging any older entries into `.zsh_history`.
 
 ### Removed
 
+- Removed the root agent instructions after a [nine-run comparison](docs/validation/context-audit.json)
+  tied on a Fish and Zsh backup task. Replaced duplicate configuration inventories
+  with source checks and links to the deployment manifest.
+
 - mise no longer manages pnpm. The optional `update-all pnpm` target remains ([`80487d7`][80487d7]).
 - Fish and Zsh no longer define the Biome `format` alias.
 - Zsh: `pip_tsinghua_mirror` alias; Fish keeps it ([`d54c87f`][d54c87f], [`a48592c`][a48592c]).
@@ -78,7 +89,7 @@ merging any older entries into `.zsh_history`.
 - Add `[TOC]` markers to the Markdown guides for readers that generate a table
   of contents. The [README](README.md) links directly to [Unreleased](#unreleased)
   ([`c0c2377`][c0c2377], [`ef6afcf`][ef6afcf], [`9170da4`][9170da4], [`51ccb24`][51ccb24]).
-- Link the [repository guidelines](AGENTS.md) to the [file mapping](docs/layout.md)
+- Link the repository guidelines to the [file mapping](docs/layout.md)
   and [validation guide](docs/validation/README.md), and use the canonical
   [agents.md](https://agents.md) destination ([`0872029`][0872029]).
 - Document the five-stage CI acceptance pipeline ([`6afd382`][6afd382]).
