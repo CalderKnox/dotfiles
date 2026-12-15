@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | `symlink_dot_zshrc.tmpl` | `~/.zshrc` → `~/.config/zsh/.zshrc` | 模板符号链接（内容为 `{{ .chezmoi.homeDir }}/.config/zsh/.zshrc`，XDG 收敛，兼容 ~/.zshrc 路径） |
 | `symlink_dot_zimrc.tmpl` | `~/.zimrc` → `~/.config/zsh/.zimrc` | 同上（Zim 读取 ~/.zimrc 符号链接，真实文件在 ~/.config/zsh） |
-| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship/fzf/brew）、模块加载入口（aliases→fzf→sdk）—— 真实文件，symlink 目标 |
+| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship；fzf 键位由 `fzf.zsh` 与 Zim `fzf` 模块、`brew shellenv` 由 Zim `zimfw/homebrew` 模块负责）、模块加载入口（aliases→fzf→sdk）—— 真实文件，symlink 目标 |
 | `dot_config/zsh/dot_zimrc` | `~/.config/zsh/.zimrc` | Zim 模块清单（仅供 zimfw 读取，非 shell 启动时 source）—— 真实文件 |
 | `dot_gitconfig` | `~/.gitconfig` | 用户/代理（github.com 走 socks5h://127.0.0.1:7890，socks5h 由代理端解析 DNS）/LFS/push 行为；`core.excludesfile = ~/.gitignore_global`（`~` 由 git 原生展开，无用户名硬编码）。旧版 `.chezmoiignore` 中按源名书写的 `dot_gitconfig` 行从不匹配任何目标、未生效，现该行已删除，本文件正常随 `apply` 部署 |
 | `dot_gitignore_global` | `~/.gitignore_global` | 全局忽略（.DS_Store、IDE、日志等） |
@@ -44,7 +44,7 @@
 
 | 源文件 | 目标路径 | 说明 |
 | --- | --- | --- |
-| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship/fzf/brew）、模块加载入口（aliases→fzf→sdk）—— 与 `symlink_dot_zshrc.tmpl` 配合 |
+| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship；fzf 键位由 `fzf.zsh` 与 Zim `fzf` 模块、`brew shellenv` 由 Zim `zimfw/homebrew` 模块负责）、模块加载入口（aliases→fzf→sdk）—— 与 `symlink_dot_zshrc.tmpl` 配合 |
 | `dot_config/zsh/dot_zimrc` | `~/.config/zsh/.zimrc` | Zim 模块清单（仅供 zimfw 读取，非 shell 启动时 source）—— 与 `symlink_dot_zimrc.tmpl` 配合 |
 | `dot_config/zsh/aliases.zsh` | `~/.config/zsh/aliases.zsh` | 别名与通用函数（`update-all`、`auto-update`、`y`、`ruff_auto` 等）；`update-all` 为关联数组 8 目标 `brew`/`rustup`/`tldr`/`uv`/`pnpm`/`mise`/`pi`/`zimfw`，支持传参过滤、失败计数与耗时统计；`auto-update` 为兼容旧习惯的一键入口（可选 `onproxy` 切代理后直接委托 `update-all`，覆盖目标一致）；新增 `chezc/chezs/chezdf/chezap` 四别名 |
 | `dot_config/zsh/fzf.zsh` | `~/.config/zsh/fzf.zsh` | fzf 前缀探测/缓存、全局选项、Ctrl-R/T/Alt-C 及 `frg`/`fkill`/`ftm`/`fl*` 函数 |
