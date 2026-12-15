@@ -123,15 +123,6 @@ HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
 # ------------------
 
 ZIM_HOME=${ZDOTDIR:-${HOME}}/.zim
-# Zim 的 zimfw/homebrew 带 --if-command brew；brew 不在 PATH 时整个模块会被跳过，
-# compinit 前就缺少 Homebrew 的 site-functions（模块自身的 else 分支本可发现 brew）。
-# 这里在模块初始化前做最小 PATH 前置，完整 PATH 收敛仍在初始化之后。
-for _brew_prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew; do
-  if [[ -x ${_brew_prefix}/bin/brew && ":$PATH:" != *":${_brew_prefix}/bin:"* ]]; then
-    path=(${_brew_prefix}/bin ${_brew_prefix}/sbin ${path})
-  fi
-done
-unset _brew_prefix
 # Download zimfw plugin manager if missing or empty (zero-byte on prior failure).
 # Robustness: curl → wget fallback, each checked for existence; failure cleans up
 # zero-byte file and prints colored error, avoiding cryptic zimfw init failure.
