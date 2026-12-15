@@ -66,15 +66,20 @@ nc -z 127.0.0.1 7890 && echo "proxy ok" || echo "proxy not listening on 7890"
 
 ### 初始化与执行
 
+**方式 A**　新机器先初始化源目录。使用自己的副本时，请替换仓库地址。
+
 ```bash
-# 方式 A：从远程仓库初始化并立即应用（新机器首选）
-chezmoi init --apply <user>/<repo>
+chezmoi init https://github.com/CalderKnox/dotfiles.git
+```
 
-# 方式 B：源目录已在本机（~/.local/share/chezmoi）时
-chezmoi diff     # 先预览
-chezmoi apply
+**方式 B**　如果本机已有源目录（默认路径为 `~/.local/share/chezmoi`），跳过初始化。
 
-exec zsh   # 重启 shell 使全部配置生效（或重新打开终端）
+两种方式都先运行 `chezmoi diff`。如果发现要保留的本地配置会被覆盖，先备份或合并，再重新预览。
+
+```bash
+chezmoi diff
+chezmoi apply    # 确认差异后再执行
+exec zsh         # 或重新打开终端
 ```
 
 ### .chezmoiignore 的影响
