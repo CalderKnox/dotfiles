@@ -30,6 +30,11 @@ merging any older entries into `.zsh_history`.
 
 ### Changed
 
+- The [quick start](README.md) and [installation guide](docs/getting-started.md)
+  now show how to preview changes with `chezmoi diff` before the first apply.
+- [Repository guidelines](AGENTS.md) now link to each section, the file mapping,
+  and the validation guide.
+
 - Fish restores `format` (Biome writes files up to 10 MiB) and
   `pip_tsinghua_mirror` (one pip install via the Tsinghua mirror) ([`a48592c`][a48592c]).
 - Zsh sets history limits and completion styles before Zim, so modules can
