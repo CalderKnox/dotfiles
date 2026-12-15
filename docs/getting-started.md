@@ -167,7 +167,7 @@ brew install jadx scrcpy
 
 ### 可选组件（按 shell 守卫或调用时使用）
 
-Android NDK（`/opt/homebrew/share/android-ndk`）、Docker、`kubectl` / `kubecolor`、`pnpm`、`onproxy` 函数。Zsh 与 Fish 都无条件定义 `k=kubectl`（`aliases.zsh` / `21_k8s.fish`），并仅在 `kubecolor` 可用时用它包装 `kubectl`（故 `kg`/`kl`/`kd` 等 k8s 别名输出带色，两侧一致），未安装时回退原生 `kubectl`；Zsh 的 `sdk.zsh` 另在 `kubectl` 可用时才注册补全。调用 `k` 只需要 `kubectl`，不要求 `kubecolor`（旧说法"Fish 无条件定义 `k=kubecolor`"已不成立）。Zsh/Fish 会在 Cargo bin 目录存在时直接加入 PATH，不会 source `~/.cargo/env`。
+Android NDK（`/opt/homebrew/share/android-ndk`）、Docker、`kubectl` / `kubecolor`、`pnpm`、`onproxy` 函数。Zsh 与 Fish 都无条件定义 `k=kubectl`（`aliases.zsh` / `21_k8s.fish`），并仅在 `kubecolor` 可用时用它包装 `kubectl`（故 `kg`/`kl`/`kd` 等 k8s 别名输出带色，两侧一致），未安装时回退原生 `kubectl`；Zsh 的 `sdk.zsh` 另在 `kubectl` 可用时才注册补全。调用 `k` 只需要 `kubectl`，不要求 `kubecolor`。Zsh/Fish 会在 Cargo bin 目录存在时直接加入 PATH，不会 source `~/.cargo/env`。
 
 ### 终端模拟器（二选一即可，建议都装）
 

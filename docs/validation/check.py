@@ -563,7 +563,7 @@ class SourceChecks(Fixture):
       self.assertIn(excluded, setup_docs)
       self.assertIn(excluded, maintenance_docs)
     for truthful_statement in (
-      "Fish 无条件定义 `k=kubecolor`",
+      "Zsh 与 Fish 都无条件定义 `k=kubectl`",
       "不会 source `~/.cargo/env`",
       "普通 Git 仓库操作不依赖 `git-lfs`",
     ):
