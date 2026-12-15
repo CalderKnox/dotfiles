@@ -149,7 +149,7 @@ rm -f ~/.cache/zsh/fzf_prefix && exec zsh
 
 `dot_gitconfig` 中仅一处引用 `socks5h://127.0.0.1:7890`（`http "https://github.com"`，对该 URL 匹配的
 HTTP/HTTPS 远程均生效），与 `private_dot_ssh/private_config` 的 `ProxyCommand` 探测端口 `7890` 一致
-（`nc -z 127.0.0.1 7890`），更换端口时需同步修改 Git、SSH、Zsh/Fish shell 代理设置与相关文档。
+（`nc -z -G 2 -w 2 127.0.0.1 7890`），更换端口时需同步修改 Git、SSH、Zsh/Fish shell 代理设置与相关文档。
 历史遗留的冗余 `[https …]` / `[ssh "ssh.github.com"]` 段及注释化全局代理段均已清理，无需再处理旧注释。详见 [dev-tools.md](dev-tools.md) 与 [getting-started.md](getting-started.md)。
 
 ### auto-update 与 update-all 的区别

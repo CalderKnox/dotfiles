@@ -38,7 +38,7 @@
 
 | 源文件 | 目标路径 | 说明 |
 | --- | --- | --- |
-| `private_dot_ssh/private_config` | `~/.ssh/config` (0600) | OrbStack `Include ~/.orbstack/ssh/config` 置顶 + `Host github.com` 走 `ssh.github.com:443` + SOCKS5 自适应（`nc -z 127.0.0.1:7890` 探测，有则 `-X 5 -x 127.0.0.1:7890` 否则直连）；ControlPath 使用 `~/.ssh/` 下的短路径，无需额外 socket 目录 |
+| `private_dot_ssh/private_config` | `~/.ssh/config` (0600) | OrbStack `Include ~/.orbstack/ssh/config` 置顶 + `Host github.com` 走 `ssh.github.com:443` + SOCKS5 自适应（`nc -z -G 2 -w 2 127.0.0.1 7890` 探测，有则 `-X 5 -x 127.0.0.1:7890` 否则直连）；ControlPath 使用 `~/.ssh/` 下的短路径，无需额外 socket 目录 |
 
 ### ~/.config/zsh/（XDG 收敛：入口 + 三模块）
 
