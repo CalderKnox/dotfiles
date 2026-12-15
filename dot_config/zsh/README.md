@@ -4,43 +4,6 @@
 
 个人 zsh 配置模块集合。目标环境：**macOS (Apple Silicon) + Homebrew (`/opt/homebrew`) + zsh 5.9**。
 
-本仓库包含按模块拆分的配置文件；入口文件为 `dot_config/zsh/dot_zshrc`（部署为 `~/.config/zsh/.zshrc`，经 `symlink_dot_zshrc.tmpl` 在 `~/.zshrc` 建立符号链接兼容）。**各源码文件头部与内联注释为单一事实来源（SSOT）**，本文仅作高层索引与契约说明，不复述字段值与代码清单。
-
-[TOC]
-
-## 模块总览
-
-| 文件 | 职责 | 指针 |
-| --- | --- | --- |
-| `aliases.zsh` | 通用别名与函数 | 详见文件头部 `Description/Usage` 与各节内联注释 |
-| `fzf.zsh` | fzf 与 fzf-tab 配置 | 详见文件头部与第 1–5 节注释；含 Ctrl-G 等键位 |
-| `sdk.zsh` | SDK 环境与补全 | 详见文件头部与各 SDK 小节注释；含补全缓存等 |
-
-> 具体别名、函数与选项以源码为准，不在此逐项展开，避免与源码重复。
-
-### 加载顺序契约（重要）
-
-`~/.config/zsh/.zshrc`（兼容路径 `~/.zshrc`）按 **compinit（Zim 框架）→ `aliases.zsh` → `fzf.zsh` → `sdk.zsh`** 的顺序 source 本仓库文件。**顺序即语义**，重排会静默改变行为：
-
-- `aliases.zsh` 必须先于 `fzf.zsh`（后者 Ctrl-G 绑定在 source 时展开 `$EDITOR`）；
-- `sdk.zsh` 必须在 compinit 之后且最后加载（内含 `compdef` 注册，需 compinit 已完成；`k` 别名在 `aliases.zsh` 定义，补全在此关联）。
-
-精确的 `source` 语句与守卫说明见 `dot_config/zsh/dot_zshrc` 底部加载块与各文件头部的 `Usage` 注释，本文不复述代码清单。
-
-## 关键设计约定
-
-### 编辑器契约
-
-`EDITOR`/`VISUAL` 的定义位置、值与导出方式以 `aliases.zsh` 源码为准（当前为 `nvim`，环境变量而非 alias，供 git/crontab/fzf 等读取）。`fzf.zsh` 的 `FZF_DEFAULT_OPTS` 中 `ctrl-g:execute($EDITOR -- {} >/dev/tty 2>&1)` 在 source 时展开该变量，故 `aliases.zsh` 必须先于 `fzf.zsh` 加载。不要将 `export EDITOR=...` 改为 `alias`。详见两文件的相关注释。
-
-### 前缀缓存
-
-fzf 安装前缀的探测顺序、缓存文件位置（`~/.cache/zsh/fzf_prefix`，XDG 风格）及自愈逻辑（仅当 `$FZF_PREFIX/bin/fzf` 可执行时信任缓存）见 `fzf.zsh` 第 1 节注释与代码，不在此复述路径列表。
-
-### 内联注释的兼容性
-
-`FZF_DEFAULT_OPTS` 等多行值中的行内 `#` 注释已在本机 fzf **0.74.5** 实测可正常解析；升级或更换 fzf 后如遇解析异常，优先检查 `fzf.zsh` 第 3 节全局选项。
-
 ## 函数速查
 
 高层索引，实现与参数细节以对应源码与内联注释为准：
@@ -87,10 +50,3 @@ fzf 安装前缀的探测顺序、缓存文件位置（`~/.cache/zsh/fzf_prefix`
 2. **`~/.config/zsh/.zshrc`（即仓库内 `dot_config/zsh/dot_zshrc`，兼容 `~/.zshrc` 符号链接）已收敛单一初始化点**：fzf 键位/补全由 `fzf.zsh` 与 Zim 的 `fzf` 模块共同初始化；`dot_zshrc` 不再重复 eval；`sdk.zsh` 为无条件 `source` 但内部逐项守卫。详见 `dot_zshrc` 注释。
 3. **强绑定的个人路径与镜像**：`GOPATH`、`GOPROXY`、`ANDROID_NDK_HOME` 等以 `sdk.zsh` 源码为准。
 4. **被别名替换的原生命令**：`ls→lsd`、`top→htop` 等见 `aliases.zsh`；交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，删除前或覆盖目标前会提示确认。
-
-## 修改与验收流程
-
-1. 改完后逐文件跑语法检查（实测 `zsh -n` 多文件传参时只解析首个）：`for f in aliases.zsh fzf.zsh sdk.zsh dot_zshrc dot_zimrc; do zsh -n "$f" || exit 1; done`（或 `zsh -n ~/.config/zsh/.zshrc`）
-2. 提交前离线检查：从仓库根执行 `python3 docs/validation/check.py --strict`（隔离 HOME + stub；不执行更新器；strict 下任何 skip 即失败）。
-3. 仅在主动验证已部署配置时执行 `zsh -ic 'exit'` / `zsh -ic 'type k df du; echo $EDITOR; echo $LANG'`；这些命令使用真实 HOME，首次启动可能下载插件。
-4. 提交：小步提交，说明动机；重大重构前先打 tag 以便回退（本仓库历史上并无 `baseline` 标签，不要创建同名标签造成混淆）。

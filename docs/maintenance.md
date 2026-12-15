@@ -63,7 +63,7 @@ git -C ~/.local/share/chezmoi add -A && git -C ~/.local/share/chezmoi commit -m 
 python3 docs/validation/check.py --strict
 ```
 
-依赖、跳过项与隔离边界见 [validation/README.md](validation/README.md)，本次审查结论见 [optimization.md](optimization.md)。
+依赖、跳过项与隔离边界见 [validation/README.md](validation/README.md)，兼容性取舍见 [optimization.md](optimization.md)。
 
 ### 应用后检查（手动选择，不是离线测试）
 
@@ -108,7 +108,6 @@ git config --file ~/.local/share/chezmoi/dot_gitconfig --get-regexp proxy
 
 # fish 配置语法检查（fish -n 只校验首个文件，必须逐个检查；实测多文件传参时后续文件被静默跳过）
 for f in ~/.config/fish/config.fish ~/.config/fish/conf.d/*.fish; do fish --no-config -n "$f" || exit 1; done
-# conf.d 现为六文件分层：00_env / 01_activate / 10_sys / 20_dev / 21_k8s / 22_rev（01_activate 以 type -q mise 守卫激活，与 zsh 侧 dot_zshrc 的 activate 对应；编号=加载阶段，文件名=领域）。可调用大函数（update-all/auto-update、onproxy/ofproxy、y、serve、netcheck、makes/xargsp/__half_cpu_count、bak/timer/decide、find-large/dus/filestats/recent/tree-size，共 18 个）在 dot_config/fish/functions/ 惰性加载（首次调用才 source）；kubecolor 补全在 dot_config/fish/completions/kubecolor.fish；fisher 插件安装于 ~/.config/fish/fisher = fisher_path，退出 chezmoi 管理域，config.fish 注入其 functions/completions/conf.d，不写入仓库 dot_config/fish/functions/
 
 # ⚠️ conf.d 分层重排的迁移清理：chezmoi 不删除源里移除的条目，旧四文件在其他机器
 # git pull && chezmoi apply 后仍会残留并被继续 source（与新文件双份定义、旧 k8s 别名复活），
@@ -213,12 +212,3 @@ HTTP/HTTPS 远程均生效），与 `private_dot_ssh/private_config` 的 `ProxyC
 旧注释曾提到用 `git show baseline:...` 找回已删除的配置（`conda`、wezterm 别名等），现已改为直接指向
 git 历史。本仓库自 `init` 提交起从未打过 `baseline` 标签（`git tag` 为空），旧内容来自更早的独立
 `zsh-config` 仓库；如确需找回请去旧仓库翻历史。不要在本仓库中创建同名标签造成混淆。
-
-### 新增文件的命名提醒
-
-`chezmoi add` 会自动推断前缀；手工放文件进源目录时要记得：
-
-- 隐藏文件加 `dot_`、要收紧权限的加 `private_`、符号链接用 `symlink_`（内容写目标路径）、可执行文件加 `executable_`
-- 模板文件追加 `.tmpl` 后缀
-
-详见 [layout.md](layout.md)。新增配置请同步更新 [layout.md](layout.md) 的映射表与 [getting-started.md](getting-started.md) 的验证清单。

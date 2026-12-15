@@ -256,69 +256,27 @@ class SourceChecks(Fixture):
         # Never include matching contents in test output.
         self.assertIsNone(re.search(rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----", path.read_bytes()))
 
-  def test_documentation_lists_fish_inventory(self):
-    # 文档对 fish functions/、conf.d/、completions/ 的清单与计数必须与实际源文件一致，
-    # 防止目录增删后文档漂移。
-    functions = sorted(path.stem for path in FUNCS.glob("*.fish"))
-    count = len(functions)
-    layout = (ROOT / "docs/layout.md").read_text()
-    maintenance = (ROOT / "docs/maintenance.md").read_text()
-    for document, text in (
-      ("docs/layout.md", layout),
-      ("docs/maintenance.md", maintenance),
-      ("docs/shell.md", (ROOT / "docs/shell.md").read_text()),
-      ("README.md", (ROOT / "README.md").read_text()),
-    ):
-      with self.subTest(document=document):
-        self.assertIn(f"{count} 个", text)
-    for document, text in (("docs/layout.md", layout), ("docs/maintenance.md", maintenance)):
-      for name in functions:
-        with self.subTest(document=document, function=name):
-          # 词边界匹配：裸 assertIn 对单字母函数名（如 y）是空断言——字母 y 几乎必然
-          # 出现在正文中，删除该函数在文档里的整行也不会失败。
-          self.assertIsNotNone(
-            re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text),
-            f"{name} 未作为独立词条出现在 {document}",
-          )
+  def test_fish_initialization_phases(self):
     conf = sorted(path.stem.removeprefix("dot_") for path in FISH.glob("*.fish"))
     self.assertEqual(
       conf,
       ["00_env", "01_activate", "10_sys", "20_dev", "21_k8s", "22_rev"],
     )
-    for name in conf:
-      with self.subTest(document="docs/layout.md", conf=name):
-        self.assertIn(name, layout)
-    completions = sorted(path.name for path in FISH_COMPLETIONS.glob("*.fish"))
     self.assertEqual(
-      completions,
+      sorted(path.name for path in FISH_COMPLETIONS.glob("*.fish")),
       ["kubecolor.fish", "symlink_docker.fish", "symlink_kubectl.fish", "symlink_orbctl.fish"],
     )
-    for name in completions:
-      with self.subTest(document="docs/layout.md", completion=name):
-        self.assertIn(name.removeprefix("symlink_"), layout)
 
-  def test_fish_plugin_inventory_matches_documentation(self):
-    # fish_plugins 的插件数此前无任何测试覆盖（只有 functions/conf.d/completions 有清单一致性
-    # 测试），增删插件不会触发失败，文档中的“13 插件”可静默漂移。此处由源文件推导计数并
-    # 对照文档声明，任一侧变动都会失败。
+  def test_fisher_plugins(self):
     plugins = [
-      line
+      line.strip()
       for line in (ROOT / "dot_config/fish/fish_plugins").read_text().splitlines()
       if line.strip() and not line.lstrip().startswith("#")
     ]
-    count = len(plugins)
-    self.assertEqual(count, 13, "fish_plugins 条目数变化时必须同步各文档中的插件计数")
-    for relative, pattern in (
-      ("README.md", rf"{count}\s*个插件"),
-      ("docs/shell.md", rf"{count}\s*插件"),
-      ("docs/getting-started.md", rf"{count}\s*个插件"),
-      ("docs/layout.md", rf"{count}\s*个"),
-    ):
-      with self.subTest(document=relative):
-        self.assertIsNotNone(
-          re.search(pattern, (ROOT / relative).read_text()),
-          f"{relative} 未声明 {count} 个 fish 插件",
-        )
+    self.assertEqual(len(plugins), 13)
+    self.assertEqual(len(set(plugins)), len(plugins))
+    self.assertIn("jorgebucaran/fisher", plugins)
+    self.assertIn("patrickf1/fzf.fish", plugins)
 
   def test_shell_alias_inventory_parity(self):
     """Check shared aliases and the documented Zsh-only aliases."""

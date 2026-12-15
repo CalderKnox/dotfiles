@@ -17,7 +17,7 @@
 | 领域 | 方案 | 说明 |
 | --- | --- | --- |
 | Shell | Zsh + [Zim](https://zimfw.sh/) + 自有模块 | `aliases.zsh` / `fzf.zsh` / `sdk.zsh` 三模块化加载；`update-all` 批量更新（pnpm 需单独安装，mise 不管理它）。更新目标包括（`brew`/`rustup`/`tldr`/`uv`/`pnpm`/`mise`/`pi`/`zimfw`，支持参数过滤与失败计数） |
-| Fish | Fish + [Fisher](https://github.com/jorgebucaran/fisher) + Starship | Ghostty 直接启动 `/bin/zsh -l`（`direct:` 模式）；tmux 继承默认登录 shell；`fish_plugins` 锁定 13 个插件（fzf.fish / forgit / autopair / done 等），`conf.d` 分层六文件（含 `01_activate.fish` 守卫激活 mise）设定 PATH/LANG/EDITOR 等环境，可调用大函数在 `functions/` 惰性加载，补全含 kubecolor 与 OrbStack docker/kubectl/orbctl 符号链接 |
+| Fish | Fish + [Fisher](https://github.com/jorgebucaran/fisher) + Starship | Ghostty 直接启动 `/bin/zsh -l`（`direct:` 模式）；tmux 继承默认登录 shell；`fish_plugins` 声明插件（fzf.fish / forgit / autopair / done 等），`conf.d` 分层六文件（含 `01_activate.fish` 守卫激活 mise）设定 PATH/LANG/EDITOR 等环境，可调用大函数在 `functions/` 惰性加载，补全含 kubecolor 与 OrbStack docker/kubectl/orbctl 符号链接 |
 | 提示符 | [Starship](https://starship.rs/) | Catppuccin Mocha powerline 风格（`starship.toml` 为机器本地文件，未入库） |
 | 模糊搜索 | fzf + fzf-tab + fd | Ctrl-R 历史、Ctrl-T 文件、Alt-C 目录、`frg`/`fkill`/`ftm`/`fl*` 交互函数 |
 | 终端 | Ghostty（主力）/ Alacritty（备用）/ kitty（本地配置） | Ghostty 与 Alacritty 使用 JetBrainsMonoNL；Ghostty 为 Gruvbox Dark，Alacritty 与 kitty 为 Catppuccin Mocha（Alacritty 保留 Dracula 注释模板） |
@@ -143,7 +143,7 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 | [docs/validation/README.md](docs/validation/README.md) | 离线语法/部署边界/隔离回归检查 |
 | [docs/validation/managed-targets.txt](docs/validation/managed-targets.txt) | 经过审阅的完整 chezmoi 部署目标清单 |
 | [docs/optimization.md](docs/optimization.md) | UltraCode 审查结论、优化证据与保留事项 |
-| [dot_config/zsh/README.md](dot_config/zsh/README.md) | zsh 三模块内部契约（加载顺序、依赖、函数速查） |
+| [dot_config/zsh/README.md](dot_config/zsh/README.md) | Zsh 函数速查与依赖 |
 | [dot_config/nvim/README.md](dot_config/nvim/README.md) | Neovim/LazyVim 使用说明 |
 | [AGENTS.md](AGENTS.md) | 仓库协作约定：目录结构、验证命令、命名风格、提交与安全边界 |
 
