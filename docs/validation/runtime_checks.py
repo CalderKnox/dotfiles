@@ -627,7 +627,7 @@ class AliasRuntime(Fixture):
     self.assertEqual(fish - zsh, FISH_ONLY_ALIASES.keys())
     for binary in ('open', 'code', 'chezmoi', 'nvim', 'fastfetch', 'date', 'python3', 'htop',
                    'df', 'du', 'ping', 'tmux', 'wget', 'mkdir', 'lsd', 'pbcopy', 'pbpaste',
-                   'kubectl', 'biome', 'claude', 'opencode', 'gh', 'lazygit', 'pnpm', 'go',
+                   'kubectl', 'claude', 'opencode', 'gh', 'lazygit', 'pnpm', 'go',
                    'cargo', 'mvn', 'pip', 'mongosh', 'redis-cli'):
       self.stub(binary)
     # cd and shell replacement mutate the caller; pws necessarily uses each shell's PID.

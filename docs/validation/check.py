@@ -60,7 +60,6 @@ ALIAS_DIVERGENCES = {
 
 
 FISH_ONLY_ALIASES = {
-  "format": "biome format --write --files-max-size=10485760",
   "pip_tsinghua_mirror": "python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple",
 }
 ZSH_INTERACTIVE_ALIASES = {"rm": "rm -i", "cp": "cp -i", "mv": "mv -i"}
@@ -489,7 +488,7 @@ class SourceChecks(Fixture):
     # 的非快捷别名」；新增别名会改变 derived 计数并使文档断言失败，从而强制同步。
     fish_dev = (ROOT / "dot_config/fish/conf.d/20_dev.fish").read_text()
     non_shortcut_aliases = {
-      "gopen", "lg", "ruff_auto", "format", "pip_tsinghua_mirror",
+      "gopen", "lg", "ruff_auto", "pip_tsinghua_mirror",
       "cla", "cla-unsafe", "clp", "clpconfig", "claconfig", "cla_cfg", "clp_cfg",
     }
     all_aliases = set(re.findall(r"^alias ([A-Za-z0-9_.-]+)=", fish_dev, re.MULTILINE))
