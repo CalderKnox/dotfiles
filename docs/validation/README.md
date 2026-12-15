@@ -10,6 +10,8 @@
 > （如 `tmux_plugins.py`）会执行调用者提供的插件目录中的代码，无法保证
 > 任意外部代码不联网；只应传入可信的插件副本。
 
+[TOC]
+
 ## 主要验收入口
 
 CI（`.github/workflows/ci.yaml`，`macos-latest`）在 push/PR 上运行一条五阶段流水线，

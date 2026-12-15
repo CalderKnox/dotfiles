@@ -4,6 +4,8 @@
 
 > 本文档只做解释性说明，**不耦合**任何代码或配置。凡是源文件已经承载的实际内容（字段值、列表项、权限矩阵等），一律以源文件为唯一权威；跨文档冲突时，一律以源文件为准。下文各节不再逐行抄录文件内容。
 
+[TOC]
+
 ## Git — `dot_gitconfig` → `~/.gitconfig`
 
 `dot_gitconfig` 会随 `chezmoi apply` 部署为 `~/.gitconfig`（chezmoi managed 实测包含 `.gitconfig`）。它统一设置编辑器（`code --wait`）、默认分支 `main`、LFS 四件套、push 行为与全局忽略文件 `~/.gitignore_global`（`~` 由 git 原生展开，无用户名硬编码）。Git 操作若需打开编辑器，必须能在 `PATH` 中找到 VS Code 的 `code` CLI；Shell 的 `EDITOR=nvim` 不会覆盖显式的 `core.editor`。需要其他编辑器时可在本机覆盖 `core.editor`。所有实际字段以源文件 `dot_gitconfig` 为唯一权威。

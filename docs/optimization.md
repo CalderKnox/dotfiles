@@ -2,6 +2,8 @@
 
 [文档索引](../README.md) · [验证与回归](validation/README.md) · [维护指南](maintenance.md)
 
+[TOC]
+
 ## 范围、来源与可信度
 
 这个仓库是 macOS chezmoi **配置源目录**，不是单一应用。主要可执行逻辑是 Zsh/Fish

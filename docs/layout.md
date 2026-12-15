@@ -5,6 +5,8 @@
 本仓库是 chezmoi 的源目录（`~/.local/share/chezmoi`）。chezmoi 通过文件名前缀编码目标路径与属性，
 `chezmoi apply` 时按规则渲染到 `$HOME`。
 
+[TOC]
+
 ## chezmoi 命名约定速查
 
 | 前缀 | 含义 | 本仓库示例 |
