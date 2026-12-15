@@ -60,7 +60,7 @@ merging any older entries into `.zsh_history`.
 
 - mise no longer manages pnpm. The optional `update-all pnpm` target remains ([`80487d7`][80487d7]).
 - Zsh and Fish: obsolete `format` alias (Biome `format --write`) ([`826d53c`][826d53c],
-  [`209dc1d`][209dc1d]).
+  [`209dc1d`][209dc1d]). See the [shell guide](docs/shell.md#双侧别名与运行环境) for the replacement command.
 - Zsh: `pip_tsinghua_mirror` alias; Fish keeps it ([`d54c87f`][d54c87f], [`a48592c`][a48592c]).
 - Pi: `defaultModel` and `defaultThinkingLevel` overrides ([`cc5c484`][cc5c484]).
 - Neovim: drop the Biome TypeScript extra ([`d7bfa71`][d7bfa71]) and trim the Mason
