@@ -128,7 +128,7 @@ exec zsh   # 重启 shell 使全部配置生效（或重新打开终端）
 | `fzf-tab` | 补全菜单模糊化（Zim 模块 `Aloxaf/fzf-tab`） | 无需手动安装，由 `zimfw` 按 `dot_config/zsh/dot_zimrc` 的 `zmodule Aloxaf/fzf-tab` 首次启动时自动安装并加载 |
 | `starship` | 提示符（配置为机器本地 `~/.config/starship.toml` Catppuccin Mocha，未随仓库分发，跨机需自行拷贝） | `brew install starship` |
 | `zoxide` | `z` 目录跳转 | `brew install zoxide` |
-| `mise` | 运行时管理（`bun` / `deno` / `go` / `node` / `pnpm`） | `brew install mise` |
+| `mise` | 运行时管理（`bun` / `deno` / `go` / `node`） | `brew install mise` |
 | `fd` | `fzf` 默认文件列表命令 | `brew install fd` |
 | `ripgrep` (`rg`) | `frg` 内容搜索、`fd` 缺失时的回退 | `brew install ripgrep` |
 
@@ -193,7 +193,7 @@ cat ~/.cache/zsh/fzf_prefix           # 应为 /opt/homebrew/opt/fzf（Apple Sil
 zsh -ic 'type frg fkill ftm'         # fzf 交互函数已加载
 
 # mise〔未装 mise 则跳过本组〕
-mise ls                              # 列出 bun/deno/go/node/pnpm（未 install 时提示安装）
+mise ls                              # 列出 bun/deno/go/node/java/bazelisk（未 install 时提示安装）
 mise doctor                          # 可选：检查 mise 健康度
 
 # 编辑器〔首次运行会触发 lazy.nvim 安装需联网，见 §2 代理段〕
