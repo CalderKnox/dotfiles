@@ -63,13 +63,16 @@ merging any older entries into `.zsh_history`.
   [`209dc1d`][209dc1d]).
 - Zsh: `pip_tsinghua_mirror` alias; Fish keeps it ([`d54c87f`][d54c87f], [`a48592c`][a48592c]).
 - Pi: `defaultModel` and `defaultThinkingLevel` overrides ([`cc5c484`][cc5c484]).
-- Neovim: replace the Biome TypeScript extra with oxfmt/oxlint ([`d7bfa71`][d7bfa71]); drop
-  their Mason packages ([`3e60607`][3e60607]).
+- Neovim: drop the Biome TypeScript extra ([`d7bfa71`][d7bfa71]) and trim the Mason
+  package list, including the short-lived oxfmt/oxlint packages
+  ([`3e60607`][3e60607], [`0d26094`][0d26094]).
 
 ### Fixed
 
 - `update-all`: restore the declared target order; zsh associative-array key iteration
   had produced hash order ([`931be6f`][931be6f]).
+- Validation: assert that both shells define `k=kubectl` unconditionally instead of
+  the stale `k=kubecolor` claim the check forced into the setup guide ([`6b65246`][6b65246]).
 
 ### Documentation
 
@@ -87,7 +90,7 @@ merging any older entries into `.zsh_history`.
   ([`2b3bec6`][2b3bec6], [`c667021`][c667021]).
 - Correct fzf initialization, update-all inventory, `k` alias, and Neovim colorscheme
   statements across the configuration docs ([`2413ff1`][2413ff1], [`082e64a`][082e64a],
-  [`b32e445`][b32e445], [`5942fdc`][5942fdc], [`d51d495`][d51d495]).
+  [`b32e445`][b32e445], [`5942fdc`][5942fdc], [`d51d495`][d51d495], [`2810042`][2810042]).
 - Correct the `k` alias description (defined unconditionally as `kubectl` on both
   shells), the Ghostty initial directory, and the `dot_zimrc` section layout
   ([`a9a0c3c`][a9a0c3c], [`7efc552`][7efc552], [`87be55e`][87be55e]).
@@ -95,7 +98,9 @@ merging any older entries into `.zsh_history`.
   `dot_zshrc` eval list, quote the full SSH proxy probe, and match the Python
   ignore rules to `dot_gitignore_global` ([`5c1d9fa`][5c1d9fa], [`4b99c17`][4b99c17],
   [`2a92e0f`][2a92e0f], [`7b40955`][7b40955]).
-- Mark resolved items and date stale counts in the optimization notes ([`8ad7c42`][8ad7c42]).
+- Mark resolved items and date stale counts in the optimization notes
+  ([`8ad7c42`][8ad7c42]); attribute the fish `k` alias change to its commit
+  ([`3837b40`][3837b40]).
 
 [ab13239]: https://github.com/CalderKnox/dotfiles/commit/ab13239f29c3d3cf908ba4ae58896d0207052216
 [c84c5b6]: https://github.com/CalderKnox/dotfiles/commit/c84c5b65bde8b049f3d641ba87977a4e60958bf3
@@ -158,3 +163,6 @@ merging any older entries into `.zsh_history`.
 [2a92e0f]: https://github.com/CalderKnox/dotfiles/commit/2a92e0f89da86a4d8d5a3370a2c1113842a52d7e
 [7b40955]: https://github.com/CalderKnox/dotfiles/commit/7b4095586c89b615fd183f04a622d95ebaab97a9
 [8ad7c42]: https://github.com/CalderKnox/dotfiles/commit/8ad7c42f57183fa88e6e2d9e01d6a023d4bd0a3d
+[2810042]: https://github.com/CalderKnox/dotfiles/commit/2810042598e28ac4785b8c3bd98fdcc6b0450f00
+[3837b40]: https://github.com/CalderKnox/dotfiles/commit/3837b4092996d981da0c4e5f400a96bd50e664c1
+[6b65246]: https://github.com/CalderKnox/dotfiles/commit/6b652462d4d2bf5cfa846609c42040c9d8a88667
