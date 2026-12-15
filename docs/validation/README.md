@@ -46,7 +46,7 @@ python3 docs/validation/check.py --strict
 覆盖：
 
 - Fish/Zsh 全部个人 alias 清单、参数转发、目录跳转、重载、Kubernetes 着色/回退与 ruff 失败传播；
-- Fish/Zsh 个人 alias **清单对等**：两侧 alias 名集合必须完全一致，规范化后 alias 值必须相等，唯一登记例外为 `zshsource`（fish 无法 source zsh 配置）；门内自带 mutation 自检，确认单侧缺失与值漂移都会被该比较捕获（`test_shell_alias_inventory_parity`）；
+- Fish/Zsh 个人 alias **清单对等**：单独校验 Fish 的 `format`、`pip_tsinghua_mirror` 和 Zsh 的 `rm`、`cp`、`mv`，其余 alias 名集合必须完全一致，规范化后 alias 值必须相等，唯一登记例外为 `zshsource`（fish 无法 source zsh 配置）；门内自带 mutation 自检，确认单侧缺失与值漂移都会被该比较捕获（`test_shell_alias_inventory_parity`）；
 - 每个 Zsh/Fish/Lua 文件逐个语法检查（含 conf.d 六文件、functions/ 惰性函数与 completions/ 自有补全）；Lua 额外用 Neovim 自身的 LuaJIT（`loadfile`，只编译不执行）复核，因宿主 `luac` 版本高于 Neovim 的 Lua 5.1，5.3+ 专有语法只有该门能拦；Fish autoload/补全惰性加载的文件名契约
   （functions/<name>.fish 必须定义同名函数、completions/<cmd>.fish 必须
   complete --command <cmd>）；文档列出的 fish functions/conf.d/completions 清单与计数必须与源目录一致；受管配置清单的 JSON/TOML/Git 解析（显式列举的文件，不扫描全仓库）；Git LFS filter 只在 `.gitattributes` 匹配时调用；

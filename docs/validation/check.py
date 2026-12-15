@@ -59,6 +59,10 @@ ALIAS_DIVERGENCES = {
 }
 
 
+FISH_ONLY_ALIASES = {
+  "format": "biome format --write --files-max-size=10485760",
+  "pip_tsinghua_mirror": "python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple",
+}
 ZSH_INTERACTIVE_ALIASES = {"rm": "rm -i", "cp": "cp -i", "mv": "mv -i"}
 
 
@@ -307,6 +311,10 @@ class SourceChecks(Fixture):
         self.assertTrue(reason.strip(), f"{name} 必须写明 fish 与 zsh 刻意不同的原因")
         self.assertIn(name, fish_aliases)
         self.assertIn(name, zsh_aliases)
+    for name, target in FISH_ONLY_ALIASES.items():
+      with self.subTest(fish_only=name):
+        self.assertNotIn(name, zsh_aliases)
+        self.assertEqual(fish_aliases.pop(name, None), target)
     for name, target in ZSH_INTERACTIVE_ALIASES.items():
       with self.subTest(zsh_only=name):
         self.assertNotIn(name, fish_aliases)
@@ -485,6 +493,7 @@ class SourceChecks(Fixture):
       "cla", "cla-unsafe", "clp", "clpconfig", "claconfig", "cla_cfg", "clp_cfg",
     }
     all_aliases = set(re.findall(r"^alias ([A-Za-z0-9_.-]+)=", fish_dev, re.MULTILINE))
+    self.assertTrue(FISH_ONLY_ALIASES.keys() <= all_aliases)
     shortcut_count = len(all_aliases - non_shortcut_aliases)
     self.assertEqual(shortcut_count, 29)
     shell_docs = (ROOT / "docs/shell.md").read_text()

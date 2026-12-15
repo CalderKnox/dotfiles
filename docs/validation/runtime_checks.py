@@ -7,7 +7,7 @@ import shlex
 import unittest
 from pathlib import Path
 
-from check import FISH, FUNCS, ROOT, ZSH, ZSH_INTERACTIVE_ALIASES, Fixture, function_source
+from check import FISH, FISH_ONLY_ALIASES, FUNCS, ROOT, ZSH, ZSH_INTERACTIVE_ALIASES, Fixture, function_source
 
 
 class FishRuntime(Fixture):
@@ -624,7 +624,7 @@ class AliasRuntime(Fixture):
                          ('10_sys.fish', '20_dev.fish', '21_k8s.fish')))
     zsh = set(re.findall(pattern, (ZSH / 'aliases.zsh').read_text(), re.M))
     self.assertEqual(zsh - fish, ZSH_INTERACTIVE_ALIASES.keys())
-    self.assertEqual(fish - zsh, set())
+    self.assertEqual(fish - zsh, FISH_ONLY_ALIASES.keys())
     for binary in ('open', 'code', 'chezmoi', 'nvim', 'fastfetch', 'date', 'python3', 'htop',
                    'df', 'du', 'ping', 'tmux', 'wget', 'mkdir', 'lsd', 'pbcopy', 'pbpaste',
                    'kubectl', 'biome', 'claude', 'opencode', 'gh', 'lazygit', 'pnpm', 'go',
@@ -633,7 +633,12 @@ class AliasRuntime(Fixture):
     # cd and shell replacement mutate the caller; pws necessarily uses each shell's PID.
     special = {'dl', 'dt', 'doc', 'wp', 'ws', 'fishsource', 'zshsource', 'pws'}
     self.assertTrue(special <= fish)
-    for name in sorted(fish - special):
+    for name, target in FISH_ONLY_ALIASES.items():
+      with self.subTest(fish_only=name):
+        self.trace.unlink(missing_ok=True)
+        self.ok(self.run_shell('fish', f'{name} "arg with spaces" --flag'))
+        self.assertEqual(self.calls(), [[*target.split(), "arg with spaces", "--flag"]])
+    for name in sorted((fish & zsh) - special):
       with self.subTest(alias=name):
         outputs = []
         for shell in ('zsh', 'fish'):

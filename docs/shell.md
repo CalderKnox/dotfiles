@@ -66,6 +66,8 @@ Zsh 是 Ghostty 的登录 shell：Ghostty 以 `command = direct:/bin/zsh -l` 启
 
 ## 双侧别名与运行环境
 
+Fish 独有的 `format` 使用 Biome 原地格式化文件（单文件上限 10 MiB）。`pip_tsinghua_mirror 包名` 仅为本次 pip 安装指定清华镜像。
+
 Fish 与 Zsh 共享常用个人别名，包括 Go 6 个、Maven 5 个、pip 5 个、pnpm 5 个、Cargo 6 个、数据库 2 个（共 29 个），以及两套 AI 配置入口名称。`k` 和 `kk` 通过 `kubectl`，安装 `kubecolor` 时两侧均使用彩色包装；未安装时回退到原生 kubectl。`ruff_auto [dir]` 在两侧接受相同目标。
 
 `fishsource` 执行 `exec fish`；`zshsource` 在 zsh 中重新加载配置，在 fish 中执行 `exec zsh`，因为 fish 不能解析 zsh 配置。交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，删除前或覆盖目标前会提示确认。Fish 中这三个别名仍停用。Fish 的应用别名在非交互 fish 中也定义，覆盖常见系统命令的别名仅在交互 shell 定义；Zsh 的个人别名由交互式 `.zshrc` 加载。两侧还共享代理回环豁免和编辑器默认值守卫。
