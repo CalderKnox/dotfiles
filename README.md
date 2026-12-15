@@ -119,7 +119,7 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 │   └── private_config                 →  ~/.ssh/config                ★ GitHub 走 ssh.github.com:443 + 自适应 SOCKS5 ProxyCommand（含 OrbStack Include；~/.ssh 目录 0700；控制 socket 位于 ~/.ssh/）
 └── dot_pi/
     ├── agent/                        →  ~/.pi/agent/                 默认目录属性（无 private_ 前缀）
-    │   ├── settings.json              →  ~/.pi/agent/settings.json     扩展/默认 provider/tools/model
+    │   ├── settings.json              →  ~/.pi/agent/settings.json     扩展包/默认 provider/steeringMode/启动与终端选项
     │   ├── pi-goal.json               →  ~/.pi/agent/pi-goal.json      Goal 设置
     │   └── extensions/pi-automode/config.json → ~/.pi/agent/extensions/pi-automode/config.json
     └── workflows/

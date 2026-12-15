@@ -55,7 +55,7 @@ mise 工具链由 `dot_config/mise/config.toml` 声明（Bun、Deno、Go 与 Baz
 
 | 源文件 | 目标 | 用途 |
 | --- | --- | --- |
-| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` | 扩展包、默认 provider/tools/model、思考等级等 |
+| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` | 扩展包、默认 provider、steeringMode、启动与终端选项等 |
 | `dot_pi/agent/pi-goal.json` | `~/.pi/agent/pi-goal.json` | Goal 扩展设置 |
 | `dot_pi/agent/extensions/pi-automode/config.json` | `~/.pi/agent/extensions/pi-automode/config.json` | Pi Automode 扩展设置 |
 | `dot_pi/workflows/settings.json` | `~/.pi/workflows/settings.json` | `ultracode` 显式触发词、工作流默认 effort/并发/重试/预算/进度面板等 |

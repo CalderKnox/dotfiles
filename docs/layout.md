@@ -93,7 +93,7 @@
 
 | 源文件 | 目标路径 | 说明 |
 | --- | --- | --- |
-| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` (0644) | 扩展包、默认 provider/tools/model 等 |
+| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` (0644) | 扩展包、默认 provider、steeringMode 等 |
 | `dot_pi/agent/pi-goal.json` | `~/.pi/agent/pi-goal.json` (0644) | Goal 扩展设置 |
 | `dot_pi/agent/extensions/pi-automode/config.json` | `~/.pi/agent/extensions/pi-automode/config.json` (0644) | Pi Automode 扩展设置 |
 | `dot_pi/workflows/settings.json` | `~/.pi/workflows/settings.json` (0644) | `ultracode` 触发与工作流并发/预算/进度等 |
