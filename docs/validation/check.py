@@ -237,6 +237,15 @@ class SourceChecks(Fixture):
       with self.subTest(document="docs/validation/README.md", token=token):
         self.assertIn(token, validation_docs)
 
+  def test_repository_docs_are_indexed(self):
+    readme = (ROOT / "README.md").read_text()
+    index = readme.split("## 📚 文档索引", 1)[1].split("\n## ", 1)[0]
+    links = set(re.findall(r"\]\(([^)]+)\)", index))
+    for path in ROOT.rglob("*.md"):
+      relative = path.relative_to(ROOT)
+      if relative.as_posix() != "README.md" and not any(part.startswith(".") for part in relative.parts):
+        self.assertIn(relative.as_posix(), links)
+
   def test_xcrun_cache_is_untracked(self):
     paths = ["xcrun_db", "docs/validation/xcrun_db"]
     ignored = self.ok(self.run_command([self.require("git"), "check-ignore", *paths], cwd=ROOT))
@@ -432,9 +441,9 @@ class SourceChecks(Fixture):
     terminal_docs = (ROOT / "docs/terminals.md").read_text()
     self.assertIn(ghostty_theme, terminal_docs)
     self.assertIn(ghostty_command, terminal_docs)
-    for relative in ("README.md", "docs/layout.md", "docs/shell.md"):
+    for relative in ("docs/layout.md", "docs/shell.md"):
       self.assertIn(ghostty_command, (ROOT / relative).read_text())
-    for relative in ("README.md", "docs/layout.md", "docs/terminals.md"):
+    for relative in ("docs/layout.md", "docs/terminals.md"):
       self.assertIn(ghostty_theme, (ROOT / relative).read_text())
     for key in ("quick-terminal-animation-duration",):
       active_setting = next(line for line in ghostty.splitlines() if line.startswith(f"{key} ="))
@@ -574,7 +583,6 @@ class SourceChecks(Fixture):
     maintenance_docs = (ROOT / "docs/maintenance.md").read_text()
     self.assertIn("**/*auth.json*", maintenance_docs)
     self.assertIn("**/hosts.yml", maintenance_docs)
-    self.assertIn("由 **/*.md 排除", (ROOT / "README.md").read_text())
     validation_docs = (ROOT / "docs/validation/README.md").read_text()
     self.assertIn("chezmoi、ssh、sh", validation_docs)
 
@@ -603,7 +611,7 @@ class SourceChecks(Fixture):
     self.assertIn("# function uv_resync", fish_dev)
     self.assertIsNone(re.search(r"^uv_resync\(\)", zsh_aliases, re.MULTILINE))
     self.assertIsNone(re.search(r"^function uv_resync", fish_dev, re.MULTILINE))
-    for relative in ("docs/optimization.md", "docs/validation/README.md", "dot_config/zsh/README.md"):
+    for relative in ("docs/validation/README.md", "dot_config/zsh/README.md"):
       with self.subTest(document=relative):
         self.assertIsNotNone(
           re.search(r"uv_resync[^\n]*(未启用|禁用|注释模板)", (ROOT / relative).read_text())
@@ -868,13 +876,6 @@ class SourceChecks(Fixture):
     self.assertIn(".zimrc", targets)
 
   def test_root_repository_docs_are_tracked_and_not_deployed(self):
-    """Root-level repository docs must be git-tracked, indexed by README.md, and kept out of $HOME.
-
-    AGENTS.md sat untracked beside README.md until f44259d: root docs are neither deployed
-    (`**/*.md` in .chezmoiignore) nor claimed by any test, so a new one could stay uncommitted
-    while the repository looked complete. Discover the root set instead of hardcoding it, and
-    stay tolerant of a dirty working tree (tracking membership, not clean status).
-    """
     git = self.require("git")
     documents = sorted(path.name for path in ROOT.glob("*.md"))
     self.assertTrue(documents, "仓库根目录没有发现任何 *.md 文档")

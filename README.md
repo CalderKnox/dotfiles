@@ -79,54 +79,8 @@ zsh 和 fish 均支持以下命令：
 
 ## 📁 仓库结构与目标映射
 
-chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private_` → 权限收紧（目录 `0700` / 文件 `0600`），
-`symlink_` → 符号链接（文件内容即链接目标）。完整逐文件映射见
-[docs/layout.md](docs/layout.md)。
-
-```text
-~/.local/share/chezmoi                    应用到 $HOME
-├── .chezmoiignore                     →  (不部署) 过滤根级与嵌套 README.md / LICENSE、docs/ 与 *.local / *.bak / *token* 等，避免污染家目录
-├── .gitignore                         →  (git 侧) 忽略 .git / node_modules / **/.DS_Store / *.log 等；根级 `.vscode/{extensions,settings}.json` 已跟踪
-├── AGENTS.md                          →  (不部署) 仓库协作约定（结构/命令/风格/安全边界），由 `**/*.md` 排除
-├── symlink_dot_zshrc.tmpl             →  ~/.zshrc  (→ ~/.config/zsh/.zshrc)  模板符号链接，内容为 {{ .chezmoi.homeDir }}/.config/zsh/.zshrc
-├── symlink_dot_zimrc.tmpl             →  ~/.zimrc  (→ ~/.config/zsh/.zimrc)  同上（XDG 收敛，兼容 ~/.zshrc 路径）
-├── dot_gitconfig                      →  ~/.gitconfig                 用户信息 / 代理 / LFS / push 行为
-├── dot_gitignore_global               →  ~/.gitignore_global          全局忽略规则（构建产物根锚定，无 bin/）
-├── dot_tmux.conf                      →  ~/.tmux.conf                  tmux 配置（继承默认登录 shell、tpm 插件、Catppuccin Mocha 状态栏）
-├── dot_codex/
-│   └── config.toml                    →  (不部署) ~/.codex/config.toml   cc-switch 机器本地配置参考快照（被 .chezmoiignore 的 .codex/config.toml 排除；~/.claude/settings.json 同此模式：源已移出仓库，各机本地维护）
-├── dot_config/
-│   ├── zsh/                           →  ~/.config/zsh/               ★ 三模块 zsh 配置 + 入口文件（含独立 README，不部署）
-│   │   ├── dot_zshrc                  →  ~/.config/zsh/.zshrc         Zsh 入口：Zim 引导 + 工具 eval + 模块加载（symlink 目标，真实文件）
-│   │   ├── dot_zimrc                  →  ~/.config/zsh/.zimrc         Zim 模块清单（仅供 zimfw 读取，symlink 目标）
-│   │   ├── aliases.zsh                →  ~/.config/zsh/aliases.zsh
-│   │   ├── fzf.zsh                    →  ~/.config/zsh/fzf.zsh
-│   │   ├── sdk.zsh                    →  ~/.config/zsh/sdk.zsh
-│   │   └── README.md                  →  (不部署) 模块文档，由 **/*.md 排除
-│   ├── ghostty/config                 →  ~/.config/ghostty/config     Ghostty 终端（command = direct:/bin/zsh -l）
-│   ├── alacritty/alacritty.toml       →  ~/.config/alacritty/alacritty.toml Alacritty 备用
-│   ├── kitty/kitty.local.conf         →  (不部署) 仅入库作参考（.chezmoiignore 的 **/*.local.* 排除）；目标机 ~/.config/kitty/kitty.local.conf 机器本地维护，由本机 kitty.conf 末尾 include 引入（仓库不含 kitty.conf）
-│   ├── mise/config.toml               →  ~/.config/mise/config.toml   mise 工具链
-│   ├── nvim/                          →  ~/.config/nvim/              LazyVim 配置（含 stylua.toml；lazy-lock.json 已停止跟踪、不入库）
-│   └── fish/                  →  ~/.config/fish/              Fish 辅助配置（Starship + Fisher 13 插件清单）
-│       ├── config.fish                →  ~/.config/fish/config.fish
-│       ├── fish_plugins                →  ~/.config/fish/fish_plugins     Fisher 13 插件清单
-│       ├── completions/       →  ~/.config/fish/completions/  kubecolor.fish + symlink_docker/kubectl/orbctl.fish → OrbStack
-│       ├── conf.d/            →  conf.d/ 六文件分层（00_env / 01_activate / 10_sys / 20_dev / 21_k8s / 22_rev；编号=加载阶段，01_activate 守卫激活 mise）
-│       ├── functions/         →  functions/ 18 个惰性加载函数（update-all/onproxy/y/serve/makes/bak 等，首次调用才 source；fisher 插件安装于 ~/.config/fish/fisher = fisher_path，退出 chezmoi 管理域）
-│       └── themes/                    →  ~/.config/fish/themes/       空占位目录（仅 .keep）
-├── private_dot_ssh/
-│   └── private_config                 →  ~/.ssh/config                ★ GitHub 走 ssh.github.com:443 + 自适应 SOCKS5 ProxyCommand（含 OrbStack Include；~/.ssh 目录 0700；控制 socket 位于 ~/.ssh/）
-└── dot_pi/
-    ├── agent/                        →  ~/.pi/agent/                 默认目录属性（无 private_ 前缀）
-    │   ├── settings.json              →  ~/.pi/agent/settings.json     扩展包/默认 provider/steeringMode/启动与终端选项
-    │   ├── pi-goal.json               →  ~/.pi/agent/pi-goal.json      Goal 设置
-    │   └── extensions/pi-automode/config.json → ~/.pi/agent/extensions/pi-automode/config.json
-    └── workflows/
-        └── settings.json              →  ~/.pi/workflows/settings.json 工作流设置（关键词/effort/并发/进度）
-```
-
-> 仓库文档、`docs/` 与许可文件由 `.chezmoiignore` 排除，不部署。模式按**目标名**匹配；Git 提交排除另由 `.gitignore` 负责。目标数量随配置与 chezmoi 版本变化（含目录与脚本条目），请执行 `chezmoi managed`，不要依赖历史硬编码数量。
+查看[源文件映射](docs/layout.md)和[部署清单](docs/validation/managed-targets.txt)。
+在本机运行 `chezmoi managed` 核对目标，运行 `chezmoi ignored` 排查被排除的文件。
 
 ## 📚 文档索引
 
@@ -142,12 +96,11 @@ chezmoi 命名约定：`dot_` → 隐藏目录/文件（`.` 开头），`private
 | [docs/maintenance.md](docs/maintenance.md) | 日常维护流程、常用命令、验收清单、常见问题 |
 | [docs/validation/README.md](docs/validation/README.md) | 离线语法/部署边界/隔离回归检查 |
 | [docs/validation/managed-targets.txt](docs/validation/managed-targets.txt) | 经过审阅的完整 chezmoi 部署目标清单 |
-| [docs/optimization.md](docs/optimization.md) | UltraCode 审查结论、优化证据与保留事项 |
+| [docs/optimization.md](docs/optimization.md) | tmux 插件验证版本与兼容性取舍 |
 | [dot_config/zsh/README.md](dot_config/zsh/README.md) | Zsh 函数速查与依赖 |
 | [dot_config/nvim/README.md](dot_config/nvim/README.md) | Neovim/LazyVim 使用说明 |
 | [AGENTS.md](AGENTS.md) | 仓库协作约定：目录结构、验证命令、命名风格、提交与安全边界 |
 
-> 新增配置请同步更新 [docs/layout.md](docs/layout.md)；新文档请更新此索引。
 
 ## 🔒 安全与隐私
 
