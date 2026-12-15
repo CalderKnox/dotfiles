@@ -1,10 +1,6 @@
 # [Repository Guidelines](https://agents.md/)
 
-- [Project Structure & Organization](#project-structure--organization)
-- [Development & Validation Commands](#development--validation-commands)
-- [Style & Naming](#style--naming)
-- [Testing & Contributions](#testing--contributions)
-- [Security & Configuration](#security--configuration)
+[TOC]
 
 ## Project Structure & Organization
 

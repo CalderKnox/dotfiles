@@ -4,11 +4,13 @@
 
 - **新机安装**　按[安装指南](docs/getting-started.md)准备依赖，执行 `chezmoi diff` 审阅变更后再运行 `chezmoi apply`。
 - **修改配置**　先查[文件映射](docs/layout.md)，在源目录中编辑，再按[验证指南](docs/validation/README.md)检查。
-- **同步更新**　查看[变更记录](CHANGELOG.md)，按[维护指南](docs/maintenance.md)处理本地差异。
+- **同步更新**　查看[未发布的变更](CHANGELOG.md#unreleased)，按[维护指南](docs/maintenance.md)处理本地差异。
 
 默认源目录为 `~/.local/share/chezmoi`。两个符号链接模板将 `~/.zshrc` 和 `~/.zimrc`
 指向 `~/.config/zsh/` 下的配置。部署时，`.chezmoiignore` 排除 Markdown 文档、许可文件、
 `docs/`、本地覆盖文件和备份。
+
+[TOC]
 
 ## ✨ 特性总览
 

@@ -1,6 +1,8 @@
 # Shell 栈：Zsh / Zim / Starship / Fish
 
-[文档索引](../README.md) · [Zsh模块](../dot_config/zsh/README.md) · [终端配置](terminals.md)
+[文档索引](../README.md) · [Zsh 模块](../dot_config/zsh/README.md) · [终端配置](terminals.md)
+
+[TOC]
 
 ## 启动链路
 
