@@ -60,7 +60,6 @@ ALIAS_DIVERGENCES = {
 
 
 FISH_ONLY_ALIASES = {
-  "format": "biome format --write --files-max-size=10485760",
   "pip_tsinghua_mirror": "python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple",
 }
 ZSH_INTERACTIVE_ALIASES = {"rm": "rm -i", "cp": "cp -i", "mv": "mv -i"}

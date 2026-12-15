@@ -628,7 +628,7 @@ class AliasRuntime(Fixture):
     for binary in ('open', 'code', 'chezmoi', 'nvim', 'fastfetch', 'date', 'python3', 'htop',
                    'df', 'du', 'ping', 'tmux', 'wget', 'mkdir', 'lsd', 'pbcopy', 'pbpaste',
                    'kubectl', 'claude', 'opencode', 'gh', 'lazygit', 'pnpm', 'go',
-                   'biome', 'cargo', 'mvn', 'pip', 'mongosh', 'redis-cli'):
+                   'cargo', 'mvn', 'pip', 'mongosh', 'redis-cli'):
       self.stub(binary)
     # cd and shell replacement mutate the caller; pws necessarily uses each shell's PID.
     special = {'dl', 'dt', 'doc', 'wp', 'ws', 'fishsource', 'zshsource', 'pws'}
