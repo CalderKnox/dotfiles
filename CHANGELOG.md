@@ -88,6 +88,14 @@ merging any older entries into `.zsh_history`.
 - Correct fzf initialization, update-all inventory, `k` alias, and Neovim colorscheme
   statements across the configuration docs ([`2413ff1`][2413ff1], [`082e64a`][082e64a],
   [`b32e445`][b32e445], [`5942fdc`][5942fdc], [`d51d495`][d51d495]).
+- Correct the `k` alias description (defined unconditionally as `kubectl` on both
+  shells), the Ghostty initial directory, and the `dot_zimrc` section layout
+  ([`a9a0c3c`][a9a0c3c], [`7efc552`][7efc552], [`87be55e`][87be55e]).
+- Describe Pi `settings.json` by its actual keys, drop fzf and brew from the
+  `dot_zshrc` eval list, quote the full SSH proxy probe, and match the Python
+  ignore rules to `dot_gitignore_global` ([`5c1d9fa`][5c1d9fa], [`4b99c17`][4b99c17],
+  [`2a92e0f`][2a92e0f], [`7b40955`][7b40955]).
+- Mark resolved items and date stale counts in the optimization notes ([`8ad7c42`][8ad7c42]).
 
 [ab13239]: https://github.com/CalderKnox/dotfiles/commit/ab13239f29c3d3cf908ba4ae58896d0207052216
 [c84c5b6]: https://github.com/CalderKnox/dotfiles/commit/c84c5b65bde8b049f3d641ba87977a4e60958bf3
@@ -142,3 +150,11 @@ merging any older entries into `.zsh_history`.
 [b32e445]: https://github.com/CalderKnox/dotfiles/commit/b32e445a3931e61b0d533922ab4b5379a8912072
 [5942fdc]: https://github.com/CalderKnox/dotfiles/commit/5942fdc0c217da4a9dcc99e3cdc2ef1cfc8b94b8
 [d51d495]: https://github.com/CalderKnox/dotfiles/commit/d51d4953cfea561b4913d49a722fb7020216a2bc
+[a9a0c3c]: https://github.com/CalderKnox/dotfiles/commit/a9a0c3cc8a82a4585447b935ea60e68252b7ec04
+[7efc552]: https://github.com/CalderKnox/dotfiles/commit/7efc552bb03623576808ad10428cfed49a0db517
+[87be55e]: https://github.com/CalderKnox/dotfiles/commit/87be55ebb2182a5b31292ec7ee7d90e42c7f65b3
+[5c1d9fa]: https://github.com/CalderKnox/dotfiles/commit/5c1d9faa7491806f1ff020f32642eba5cd3edd3b
+[4b99c17]: https://github.com/CalderKnox/dotfiles/commit/4b99c17afdf8fa80f30e3e19bcf56cfbde713cf9
+[2a92e0f]: https://github.com/CalderKnox/dotfiles/commit/2a92e0f89da86a4d8d5a3370a2c1113842a52d7e
+[7b40955]: https://github.com/CalderKnox/dotfiles/commit/7b4095586c89b615fd183f04a622d95ebaab97a9
+[8ad7c42]: https://github.com/CalderKnox/dotfiles/commit/8ad7c42f57183fa88e6e2d9e01d6a023d4bd0a3d
