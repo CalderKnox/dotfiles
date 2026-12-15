@@ -152,8 +152,8 @@ Lua assert 后需要 cquit。已纠正这些假设再验证，不把测试设施
 - **`luac` 版本门与实际解释器不符（已补门）**：`check.py` 用宿主 `luac`（本机 5.5.1）做语法门，而 Neovim 用 LuaJIT（Lua 5.1）；5.3+ 专有语法（如 `//` 整除）可过门而在 Neovim 加载时崩溃。且 `init.lua` / `lua/config/lazy.lua` **仅**有此语法检查，从不被 `-u NONE` 运行时测试加载。已新增 `test_lua_syntax_under_neovim_luajit`：用 Neovim 自身的 LuaJIT 经 `loadfile` 编译每个配置（只编译不执行），使语法门与真实运行时解释器一致；宿主 `luac -p` 保留为快速前置门。负向对照：向 `options.lua` 注入 `local _ = 7 // 2` 后 `luac -p` 仍通过、新门按预期失败。
 - **CI 工具不锁版本**：`ci.yaml` 各阶段的 `brew install`（`actionlint chezmoi fish fzf lua neovim tmux`）全不锁版本，且 dependabot 仅覆盖 `github-actions`，无任何机制跟踪这些 formula——门禁二进制可因上游发布而无仓库改动变红。
 - **代理只开不关**：zsh `auto-update` 与 fish `auto-update.fish` 均调用 `onproxy` 而从不 `ofproxy`，更新后代理变量持续生效至手动清除（属设计取向，需人工确认是否改为“用完还原”）。
-- **`find_large_files` 无 fd 回退**：`fzf.zsh` 中 `fd` 无守卫（`fd` 缺失即报“command not found”），而 `dot_config/zsh/README.md:78` 称“`fd`（缺省回退 `rg`）”——该回退实际只接在 `FZF_DEFAULT_COMMAND` / `FZF_ALT_C_COMMAND`，与函数无关。
-- **其它已复现条目**：`.codex/` 与 `.config/kitty/` 空目录仍被 `managed` 创建（文档称“不部署”）；`ProxyCommand` 探活无 `-w` 超时；`gitconfig` 的 `[http "https://github.com"]` 不覆盖 `api.github.com`（文档称 `gh` 依赖它）；全局 `[user]` 身份写入每个 commit；Neovim 侧 `mason.lua` 装 `typescript-language-server` 而 LazyVim 用 `vtsls`、`pyrefly` 依赖浮动 lspconfig、`~/.config/nvim` 同时是独立 git 仓库、`lazyvim.json` 混入 LazyVim 运行时记账；`fish_plugins` 的“13”无测试；终端硬编码 `/opt/homebrew/bin/fish` 无回退（tmux 独有回退链）、`tmux` truecolor 覆写仅命中 `xterm-256color`；`ControlPath` 手工前缀无自动校验。均已在审计记录中留证，未改动行为。
+- **`find_large_files` 无 fd 回退（已修复）**：`fzf.zsh` 中 `fd` 无守卫（`fd` 缺失即报“command not found”），而 `dot_config/zsh/README.md:78` 称“`fd`（缺省回退 `rg`）”——该回退实际只接在 `FZF_DEFAULT_COMMAND` / `FZF_ALT_C_COMMAND`，与函数无关。第四轮“已复现并修复”表已记录修复：增加 `command -v fd` 守卫，缺失回退 `find`。
+- **其它已复现条目**：`.codex/` 与 `.config/kitty/` 空目录仍被 `managed` 创建（文档称“不部署”）；`ProxyCommand` 探活无 `-w` 超时（第五轮已改为 `-G 2 -w 2`，见上文新修复表）；`gitconfig` 的 `[http "https://github.com"]` 不覆盖 `api.github.com`（文档称 `gh` 依赖它；已更正，见上文修复表）；全局 `[user]` 身份写入每个 commit；Neovim 侧 `mason.lua` 装 `typescript-language-server` 而 LazyVim 用 `vtsls`、`pyrefly` 依赖浮动 lspconfig、`~/.config/nvim` 同时是独立 git 仓库、`lazyvim.json` 混入 LazyVim 运行时记账；`fish_plugins` 的“13”无测试（已新增 `test_fish_plugin_inventory_matches_documentation`，见上文“测试自身可被欺骗”）；终端硬编码 `/opt/homebrew/bin/fish` 无回退（tmux 独有回退链）、`tmux` truecolor 覆写仅命中 `xterm-256color`；`ControlPath` 手工前缀无自动校验。其余条目均已在审计记录中留证，未改动行为。
 
 ## 第五轮审计（重设计 / 重分析 / 再验证 / 外部真值）
 
@@ -161,7 +161,7 @@ Lua assert 后需要 cquit。已纠正这些假设再验证，不把测试设施
 
 ### 外部真值（首次联网核验，全部实测）
 
-- **CI action SHA pin 正确且为最新**：`actions/checkout@3d3c42e5…` = `v7.0.1`、`actions/setup-python@5fda3b95…` = `v7.0.0`，两者与上游 tag 逐一相符，且正是上游最新发布（2026-07-20）。此前只把它们当"未核验的信任项"，现已证实。
+- **CI action SHA pin 正确且为最新**：`actions/checkout@3d3c42e5…` = `v7.0.1`、`actions/setup-python@5fda3b95…` = `v7.0.0`（第五轮核验时点；CI 后续已改固定为 `6d4fd22b…`，`ci.yaml` 注释标注 `v7.1.0`，该新 pin 未在本记录中联网核验），两者与上游 tag 逐一相符，且在当时正是上游最新发布（2026-07-20）。此前只把它们当"未核验的信任项"，现已证实。
 - **README 版本表全部实测一致**：chezmoi v2.73.1 · zsh 5.9 · Fish 4.9.3 · fzf 0.74.5 · tmux 3.8 · Neovim 0.12.6；`mise` 的 `node = 24.19.0` 与已安装 v24.19.0 相符。
 - **`optimization.md` 的 tmux 插件 revision 表**四项（Catppuccin `b2f219c`、tmux-cpu `bcb110d`、tmux-battery `4383265`、TPM `e261deb`）与本地 checkout 逐一相符。
 - **无凭据泄露**：扫描全部 tracked 文件未发现 API key / token / 私钥；公开仓库的暴露面仅为 `dot_gitconfig` 中的个人邮箱与 localhost 代理（README 已提示 fork 前脱敏），`private_config` 仅含示例主机与密钥*名*。
@@ -186,7 +186,7 @@ Lua assert 后需要 cquit。已纠正这些假设再验证，不把测试设施
 
 - **`test_ignore_patterns_are_globstar_prefixed_or_intentionally_rooted`**：把"根锚定陷阱"从**枚举**升级为**不变式**——任何新的不带 `**/` 前缀的 `.chezmoiignore` 模式都会失败，除非显式加入 `ROOT_ANCHORED` 白名单（当前 11 条，均为刻意固定路径）。负向对照：追加 `*.tmp` 后按预期失败。这是该缺陷类（已发生三次）**首次具备结构性守卫**，而非"把已修的四条写进清单"。
 - **部署目标审阅**：当时的根级检查以 `root_probe.conf` 为负向对照，并验证 `.github` 不部署。当前的 `test_managed_targets_match_reviewed_manifest` 将 `chezmoi managed` 的完整目标集合与[审阅清单](validation/managed-targets.txt)比较，覆盖根级和嵌套路径。对照用例验证未登记的嵌套目标会失败、登记后通过，移除已登记目标会失败，机器本地配置继续按忽略规则排除。
-- 新增的 5 个 brew 回归测试与上文 hygiene/不变式测试**均已加入 `negative_controls.py`**（现 **20/20**），即它们对历史基线 `b4e8bac` 确实失败——覆盖上一轮"新测试无对照"的缺口。
+- 新增的 5 个 brew 回归测试与上文 hygiene/不变式测试**均已加入 `negative_controls.py`**（当时 **20/20**；`fc946d8` 删除 SDKMAN 控制项后为 18，现行数量以运行结果为准），即它们对历史基线 `b4e8bac` 确实失败——覆盖上一轮"新测试无对照"的缺口。
 
 ### CI 自 `e429be9` 起持续失败：定位与修复
 
@@ -253,5 +253,5 @@ FAIL: test_chezmoi_source_boundaries_without_apply
 - 浮动 mise/plugin 选择保留；本次验证覆盖所列本机版本，不保证所有历史或未来版本。
 - **没有测量真实 shell 全链路启动时间，不声明整体提速百分比。** 可证明的性能收益是
   generator/提取子进程调用数、真实 bytecode 消费和不再增长的 reload 状态。
-- **属"所有权决策"、记录但未改**：① `lazyvim.json` 混入 LazyVim 运行时键（`version`/`install_version`/`news`）而它同时是 chezmoi 管理目标——剥离 volatile 键并不能阻止 LazyVim 回写，而不管理则失去 extras 的跨机复现，需人工定夺哪一侧是唯一真源；② `fisher` 会覆写 chezmoi 管理的 `~/.config/fish/fish_plugins`（`fisher.fish:4,220` 证实清单路径为 `$__fish_config_dir`）——把清单迁到 `$fisher_path` 会失去"新机自带 13 插件"，保留则每次 `fisher update` 后需 `apply` 复原头部注释；③ fish 侧的 `k=kubecolor` 仍为**无条件**别名（与 zsh 的 `command -v kubecolor` 守卫不同），已在 getting-started 说明但未改为守卫式，以保留既有行为。
-- **需独立一轮的设计项（已复现，本轮不动）**：`.chezmoiroot` 结构化部署集（一次性搬移约 70 文件）；zsh/fish 单一真源 + 跨 shell 一致性测试（手工镜像的别名已漂移）；`sdk.zsh` 中并发敏感的补全缓存引擎与声明式 env 混居于每个交互启动路径；`mason` 的 19 个包名仅 2 个被断言、`lazyvim.json` extras 仅校验计数（需 opt-in 的 `neovim_inventory.py`）；harness 的能力分层（`--strict` 可移植 vs `--strict-runtime` 需 socket/PTY）；文档清单由生成器产出而非 grep 断言。
+- **属"所有权决策"、记录但未改**：① `lazyvim.json` 混入 LazyVim 运行时键（`version`/`install_version`/`news`）而它同时是 chezmoi 管理目标——剥离 volatile 键并不能阻止 LazyVim 回写，而不管理则失去 extras 的跨机复现，需人工定夺哪一侧是唯一真源；② `fisher` 会覆写 chezmoi 管理的 `~/.config/fish/fish_plugins`（`fisher.fish:4,220` 证实清单路径为 `$__fish_config_dir`）——把清单迁到 `$fisher_path` 会失去"新机自带 13 插件"，保留则每次 `fisher update` 后需 `apply` 复原头部注释；③ fish 侧的 `k=kubecolor` 曾为**无条件**别名（与 zsh 的 `command -v kubecolor` 守卫不同），当时仅在 getting-started 说明；第五轮已改为 `alias k="kubectl"` + 受 `type -q kubecolor` 守卫的 `kubectl` 包装（见上文新修复表），不再是待决项。
+- **需独立一轮的设计项（已复现，本轮不动）**：`.chezmoiroot` 结构化部署集（一次性搬移约 70 文件）；zsh/fish 单一真源 + 跨 shell 一致性测试（手工镜像的别名已漂移）；`sdk.zsh` 中并发敏感的补全缓存引擎与声明式 env 混居于每个交互启动路径；`mason` 的包名（审计时 19 个，`3e60607`/`0d26094` 精简后为 6 个）仅 2 个被断言、`lazyvim.json` extras 仅校验计数（需 opt-in 的 `neovim_inventory.py`）；harness 的能力分层（`--strict` 可移植 vs `--strict-runtime` 需 socket/PTY）；文档清单由生成器产出而非 grep 断言。
