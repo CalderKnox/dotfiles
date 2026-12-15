@@ -24,7 +24,7 @@ Zsh 使用 `${ZDOTDIR:-$HOME}/.zsh_history`，不会自动迁移旧的 `.zhistor
 
 ## Zim 模块清单（dot_config/zsh/dot_zimrc）
 
-Zim 模块由 `dot_config/zsh/dot_zimrc`（经 `symlink_dot_zimrc.tmpl` 部署为 `~/.zimrc` → `~/.config/zsh/.zimrc`）定义，按环境、提示符、补全、收尾四组组织，通过 `zimfw` 加载。核心包括基础环境（`environment`/`utility` 等）以及补全链（Homebrew 自适应路径、`zsh-completions`、`completion`、`fzf-tab`）。收尾模块为语法高亮、历史子串搜索与自动建议。提示符区（8.2）按方案组织：当前启用 Scheme B（`joke/zim-starship --if-command starship`），Scheme A（`prompt-pwd`/`duration-info`/`git-info`/`asciiship`）与备选 Scheme C/D（Powerlevel10k/Pure）已注释停用。完整清单、加载顺序与注释掉的未启用模块以 `dot_zimrc` 源码为唯一权威。
+Zim 模块由 `dot_config/zsh/dot_zimrc`（经 `symlink_dot_zimrc.tmpl` 部署为 `~/.zimrc` → `~/.config/zsh/.zimrc`）定义，按 00–16 编号分节组织（部分节下再分 x.y 小节），通过 `zimfw` 加载。核心包括基础环境（`environment`/`utility` 等）以及补全链（Homebrew 自适应路径、`zsh-completions`、`completion`、`fzf-tab`）。收尾模块为语法高亮、历史子串搜索与自动建议。提示符区（8.2）按方案组织：当前启用 Scheme B（`joke/zim-starship --if-command starship`），Scheme A（`prompt-pwd`/`duration-info`/`git-info`/`asciiship`）与备选 Scheme C/D（Powerlevel10k/Pure）已注释停用。完整清单、加载顺序与注释掉的未启用模块以 `dot_zimrc` 源码为唯一权威。
 
 > 已设置 `ZSH_AUTOSUGGEST_MANUAL_REBIND=1` 以提升末尾模块性能；`ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)` 保留在 `dot_zshrc`，但 `zsh-syntax-highlighting` 模块未启用（当前使用 fast-syntax-highlighting）。
 
