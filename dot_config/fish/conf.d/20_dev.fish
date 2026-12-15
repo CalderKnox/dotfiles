@@ -76,6 +76,8 @@ function ruff_auto --description 'Fix and format Python code'
     end
     ruff check --fix --exit-zero "$target"; and ruff format "$target"
 end
+alias format='biome format --write --files-max-size=10485760'
+alias pip_tsinghua_mirror='python3 -m pip install -i https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple'
 # alias uv_resync='rm -rf .venv uv.lock && bass uv pip sync --allow-empty-requirements <(cat /dev/null) && uv sync --upgrade'
 # alias uvsync='rm -rf .venv uv.lock && bass uv pip sync --allow-empty-requirements /dev/null && uv sync --upgrade'
 

@@ -7,9 +7,9 @@ The repository has no tagged releases yet.
 
 ## Unreleased
 
-**Before updating**, check shell scripts and local shortcuts for the removed
-`format` and `pip_tsinghua_mirror` aliases. Run `chezmoi diff` to review changes
-to your home directory.
+**Before updating**, run `chezmoi diff`. Install pnpm separately if needed.
+Zsh leaves legacy `.zhistory` files untouched. Back up both history files before
+merging any older entries into `.zsh_history`.
 
 ### Added
 
@@ -30,6 +30,13 @@ to your home directory.
 
 ### Changed
 
+- Fish restores `format` (Biome writes files up to 10 MiB) and
+  `pip_tsinghua_mirror` (one pip install via the Tsinghua mirror) ([`a48592c`][a48592c]).
+- Zsh sets history limits and completion styles before Zim, so modules can
+  override them. Automatic history migration ends ([`e284552`][e284552]).
+- Zsh selects Git for Zim modules at startup ([`70c1e2f`][70c1e2f]) and relies on
+  the inherited `PATH` to find `brew` before loading Zim ([`2da80a0`][2da80a0]).
+
 - Zim prompt: selectable Asciiship, Starship, Powerlevel10k, and Pure schemes, with
   `joke/zim-starship` enabled when Starship is installed ([`8b141c7`][8b141c7], [`ae30a87`][ae30a87]).
 - Pi: quiet startup, changelog collapsing, and `clearOnShrink` ([`63bb51c`][63bb51c]).
@@ -49,8 +56,9 @@ to your home directory.
 
 ### Removed
 
-- Zsh and fish: obsolete `format` alias ([`826d53c`][826d53c], [`ff2204b`][ff2204b]).
-- Zsh and fish: `pip_tsinghua_mirror` alias ([`d54c87f`][d54c87f], [`ff2204b`][ff2204b]).
+- mise no longer manages pnpm. The optional `update-all pnpm` target remains ([`80487d7`][80487d7]).
+- Zsh: obsolete `format` alias ([`826d53c`][826d53c], [`ff2204b`][ff2204b]).
+- Zsh: `pip_tsinghua_mirror` alias ([`d54c87f`][d54c87f], [`ff2204b`][ff2204b]).
 - Pi: `defaultModel` and `defaultThinkingLevel` overrides ([`cc5c484`][cc5c484]).
 - Neovim: replace the Biome TypeScript extra with oxfmt/oxlint ([`d7bfa71`][d7bfa71]); drop
   their Mason packages ([`3e60607`][3e60607]).
@@ -109,3 +117,8 @@ to your home directory.
 [6afd382]: https://github.com/CalderKnox/dotfiles/commit/6afd382f9a8881cab149ded7c65cccd1a8211540
 [e5a761a]: https://github.com/CalderKnox/dotfiles/commit/e5a761afcd6f1106f0db24dab9679795b42052a1
 [c2f86aa]: https://github.com/CalderKnox/dotfiles/commit/c2f86aac93278473a2edf51cb64b190f307e3c9a
+[e284552]: https://github.com/CalderKnox/dotfiles/commit/e28455261058f86793040d28627dd8670d57309d
+[2da80a0]: https://github.com/CalderKnox/dotfiles/commit/2da80a0fca8a069e4e39c4dedb27269d55e8faa9
+[70c1e2f]: https://github.com/CalderKnox/dotfiles/commit/70c1e2f8a6b46851fc06bfc252a540c4d111d600
+[a48592c]: https://github.com/CalderKnox/dotfiles/commit/a48592c06347a937df6ad392ea87a69ba3da4f75
+[80487d7]: https://github.com/CalderKnox/dotfiles/commit/80487d77e65949061be918cae1d86ba8a7a38095
