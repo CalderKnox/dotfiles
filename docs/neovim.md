@@ -1,38 +1,45 @@
 # Neovim：LazyVim 配置
 
-[文档索引](../README.md) · [配置说明](../dot_config/nvim/README.md) · [开发工具链](dev-tools.md)
+[文档索引](../README.md) · [安装与首次启动](../dot_config/nvim/README.md) · [开发工具链](dev-tools.md)
 
-`dot_config/nvim/` 是 chezmoi 管理的静态 LazyVim 配置，部署到
-`~/.config/nvim/`。首次启动可能联网安装 lazy.nvim 与插件；离线验证不会执行这个
-bootstrap。当前验证使用 Neovim 0.12.6；本机 LazyVim 16.0.1 要求 Neovim ≥ 0.11.2
-（LuaJIT）。由于插件未由仓库锁定，最低版本应同时核对上游要求。
+**要跨机器保留编辑行为，修改 `dot_config/nvim/`；要更新或恢复插件，在目标机操作。** chezmoi 将静态配置部署到 `~/.config/nvim/`，不分发插件或 `lazy-lock.json`。因此，同一份配置在两台机器上可能加载不同版本的插件。
 
 [TOC]
 
 ## 本地配置
 
-[插件声明](../dot_config/nvim/lazyvim.json)与[本地覆盖](../dot_config/nvim/lua/plugins/)分别管理。
-插入模式按 `jk` 退出。按 Ctrl-C 退出时不会触发 InsertLeave，因此光标行高亮需要跟随模式变化。
+| 想改什么 | 从哪里改 | 当前行为 |
+| --- | --- | --- |
+| 编辑选项与 Python LSP | [options.lua](../dot_config/nvim/lua/config/options.lua) | 选择 Pyrefly；第 120 列仅作参考线；禁用 modeline |
+| 退出插入模式的快捷键 | [keymaps.lua](../dot_config/nvim/lua/config/keymaps.lua) | 在插入模式连按 `jk` 等同于按 `Esc` |
+| 光标行高亮 | [autocmds.lua](../dot_config/nvim/lua/config/autocmds.lua) | 仅在普通模式高亮，切换窗口时重新判断 |
+| 语言支持及其他 LazyVim extras | [lazyvim.json](../dot_config/nvim/lazyvim.json) | 声明启用的功能；若用 `:LazyExtras` 修改，先核对目标文件差异，再把需要的变更合回源文件 |
+| 插件与覆盖项 | [lua/plugins/](../dot_config/nvim/lua/plugins/) | 使用 Gruvbox，扩展 Mason 工具清单，关闭 Sidekick 的下一步编辑建议（NES） |
+
+维护高亮逻辑时不要只监听 `InsertLeave`：按 `Ctrl-C` 退出插入模式不会触发它。当前实现监听 `ModeChanged` 和 `WinEnter`，按窗口更新 `cursorline`，重新加载时清空旧回调。
 
 ## 插件与更新边界
 
-- `lazy-lock.json` 不入库，各机运行时生成；浮动安装不能保证跨机相同版本。
-- `:Lazy update` 更新插件并写入本机 lock；`:Lazy restore` 按本机 lock 恢复；
-  `:Lazy sync` 安装、清理、更新。
-- Mason 与 LSP 运行时下载依赖外部 registry，静态 Lua 解析不证明下载或服务可用。
-- Shell 的 `update-all` 不更新 Neovim 插件；两个通道独立。
-- 新增本地 spec 放入 `lua/plugins/`；声明 extras 修改 `lazyvim.json` 或使用 `:LazyExtras`
-  后把目标端改动合并回源。
+**更新前若需要回退，先备份本机的 `lazy-lock.json`。** `:Lazy restore` 读取的是现有锁文件；`:Lazy update` 会改写它，切换 dotfiles 的 Git 提交也不会找回旧锁文件。
+
+| 目标 | 操作 |
+| --- | --- |
+| 只查看插件状态 | `:Lazy`。后台检查已开启，但不弹出更新通知 |
+| 更新插件并记录新版本 | `:Lazy update` |
+| 回到已保存的插件版本 | 先放回对应的 `lazy-lock.json`，再执行 `:Lazy restore` |
+| 同时安装缺失插件、清理多余插件并更新 | `:Lazy sync` |
+
+[插件加载配置](../dot_config/nvim/lua/config/lazy.lua)先导入 LazyVim 默认插件，再导入本地规格。Shell 的 `update-all` 不更新这些插件。若插件已加载但语言工具缺失，另查 [Mason 工具清单](../dot_config/nvim/lua/plugins/mason.lua)、对应语言 extra 和外部 registry 的可用性。
 
 ## 验证
+
+在仓库根目录运行[离线验证](validation/README.md)：
 
 ```sh
 python3 docs/validation/check.py --strict
 ```
 
-包括逐文件 Lua 解析、真实 Neovim 输入产生的模式转换、窗口切换与重复加载，以及
-本地 options/keymaps/plugin specs 的运行时断言。测试启动 `nvim -u NONE -i NONE -n`，
-只加载指定源文件，**不会**安装或初始化真实 LazyVim 插件。
+- [源码检查](validation/check.py)用 `luac` 和 Neovim 的 LuaJIT 分别编译每个 Lua 文件，并检查布局、extras 和映射声明。增删 extras 或键位时，同步核对测试中的数量约束。
+- [运行时检查](validation/runtime_checks.py)用 `nvim --headless -u NONE -i NONE -n` 单独加载本地配置，模拟实际按键、切换窗口和重复加载，并断言选项、映射和插件规格。
 
-详见 [离线验证](validation/README.md)、[兼容性说明](optimization.md) 和
-[子目录安装概览](../dot_config/nvim/README.md)。
+**离线通过不代表插件可用。** 测试不执行首次启动，也不连接 Mason 或 LSP。涉及这些功能时，在目标机正常启动 `nvim`，运行 `:checkhealth`，再打开对应语言的文件验证。版本差异与运行时写回见[兼容性说明](optimization.md)。
