@@ -24,6 +24,8 @@ python3 docs/validation/check.py --strict
 | `confirm` 确认 | 日志和结果是否齐全？部署边界与文档链接是否仍成立？ | `chain.log`、`confirm.log` 和[目标清单](managed-targets.txt) |
 | `accept` 验收 | 前四个作业与各自的结果记录是否全部成功？ | `acceptance.json` 按阶段列出作业结果与证据状态 |
 
+文档检查会核对 README 索引、CI 入口命令，以及各篇指南和更新日志中的相对链接。链接到小节时，使用 `[说明](文件.md#标题锚点)` 形式；改标题后记得更新引用。检查不访问外部网址。
+
 新增或删除部署目标时，先核实源名到目标名的映射，再审阅清单差异。不要为消除失败而直接接受本机的全部目标。两个 Shell 的 `uv_resync` 目前均为未启用的注释模板，套件不执行真实同步。
 
 ## 历史对照（negative controls）

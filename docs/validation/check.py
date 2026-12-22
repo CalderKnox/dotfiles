@@ -184,7 +184,42 @@ class Fixture(unittest.TestCase):
     return calls if name is None else [call for call in calls if call[0] == name]
 
 
+def markdown_prose(text):
+  """Exclude fenced examples, where shell comments can look like headings."""
+  return re.sub(r"^(```|~~~)[^\n]*\n.*?^\1[ \t]*$", "", text, flags=re.MULTILINE | re.DOTALL)
+
+
+def markdown_links(prose):
+  # Inline examples are not links, but a real link may have a code-formatted label.
+  text = re.sub(r"`[^`\n]+`", "", prose)
+  return re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", text)
+
+
+def heading_anchors(prose):
+  """Generate anchors for the simple ATX headings used in these guides."""
+  anchors = set()
+  for heading in re.findall(r"^#{1,6}[ \t]+(.+)$", prose, re.MULTILINE):
+    base = re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
+    anchor = base
+    suffix = 0
+    while anchor in anchors:
+      suffix += 1
+      anchor = f"{base}-{suffix}"
+    anchors.add(anchor)
+  return anchors
+
+
 class SourceChecks(Fixture):
+  def documentation_paths(self):
+    # Include new guides before staging, but not ignored dependencies or local tool state.
+    files = self.ok(self.run_command(
+      [self.require("git"), "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
+      cwd=ROOT,
+    ))
+    for name in files.split("\0"):
+      if name and not any(part.startswith(".") for part in Path(name).parts):
+        yield ROOT / name
+
   def test_zsh_syntax_per_file(self):
     tool = self.require("zsh")
     for path in sorted(ZSH.glob("*.zsh")) + [ZSH / "dot_zshrc", ZSH / "dot_zimrc"]:
@@ -230,21 +265,21 @@ class SourceChecks(Fixture):
       "actionlint -color",
       "python3 docs/validation/check.py --strict",
       "python3 docs/validation/fzf_runtime.py",
+      "python3 docs/validation/negative_controls.py",
     ):
       with self.subTest(command=command):
         self.assertIn(command, workflow)
-    for token in ("actionlint", "check.py --strict", "fzf_runtime.py"):
-      with self.subTest(document="docs/validation/README.md", token=token):
-        self.assertIn(token, validation_docs)
+        self.assertIn(command, validation_docs)
 
   def test_repository_docs_are_indexed(self):
     readme = (ROOT / "README.md").read_text()
-    index = readme.split("## 📚 文档索引", 1)[1].split("\n## ", 1)[0]
-    links = set(re.findall(r"\]\(([^)]+)\)", index))
-    for path in ROOT.rglob("*.md"):
-      relative = path.relative_to(ROOT)
-      if relative.as_posix() != "README.md" and not any(part.startswith(".") for part in relative.parts):
-        self.assertIn(relative.as_posix(), links)
+    _, heading, remainder = readme.partition("## 📚 文档索引")
+    self.assertTrue(heading, "README.md is missing the guide index")
+    index = remainder.split("\n## ", 1)[0]
+    links = set(markdown_links(markdown_prose(index)))
+    for path in self.documentation_paths():
+      if path != ROOT / "README.md":
+        self.assertIn(path.relative_to(ROOT).as_posix(), links)
 
   def test_xcrun_cache_is_untracked(self):
     paths = ["xcrun_db", "docs/validation/xcrun_db"]
@@ -1210,23 +1245,29 @@ class SourceChecks(Fixture):
       with self.subTest(path=name):
         self.assertEqual(targets[name]["perm"], mode)
 
+  def test_markdown_examples_do_not_create_navigation_targets(self):
+    example = "## 1. 安装 `Zsh`\n```sh\n# not a heading\n```\n## 1. 安装 `Zsh`\n"
+    self.assertEqual(heading_anchors(markdown_prose(example)), {"1-安装-zsh", "1-安装-zsh-1"})
+    self.assertEqual(markdown_links("`[example](missing.md)` [`Zsh`](#shell)"), ["#shell"])
+
   def test_relative_documentation_links_exist(self):
-    paths = [
-      ROOT / "README.md",
-      *sorted((ROOT / "docs").rglob("*.md")),
-      ZSH / "README.md",
-      ROOT / "dot_config/nvim/README.md",
-    ]
-    checked = 0
-    for path in paths:
-      for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", path.read_text()):
-        if re.match(r"[a-zA-Z]+:", target) or target.startswith("#"):
+    documents = {path: markdown_prose(path.read_text()) for path in self.documentation_paths()}
+    anchors = {path: heading_anchors(prose) for path, prose in documents.items()}
+    self.assertIn(ROOT / "CHANGELOG.md", documents)
+    for path, prose in documents.items():
+      targets = markdown_links(prose)
+      self.assertTrue(targets, f"{path.relative_to(ROOT)} has no navigation links")
+      for target in targets:
+        if re.match(r"[a-zA-Z]+:", target):
           continue
-        target = target.split("#", 1)[0]
         with self.subTest(document=path.relative_to(ROOT), target=target):
-          self.assertTrue((path.parent / target).exists())
-          checked += 1
-    self.assertGreater(checked, 50)
+          name, _, fragment = target.partition("#")
+          destination = (path.parent / name).resolve() if name else path
+          self.assertTrue(destination.is_relative_to(ROOT), "link leaves the repository")
+          self.assertTrue(destination.exists(), f"missing link target: {destination}")
+          if fragment and destination.suffix == ".md":
+            self.assertIn(destination, anchors, "linked guide is not in the documentation set")
+            self.assertIn(fragment, anchors[destination])
 
   def test_validation_modules_suppress_bytecode_and_stay_clean(self):
     validation = ROOT / "docs/validation"
