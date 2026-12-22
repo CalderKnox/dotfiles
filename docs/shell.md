@@ -17,6 +17,7 @@
 
 **切换 shell 后，不要假定仍有删除或覆盖确认。** 交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，Fish 中这三个别名仍停用。Fish 的应用别名在非交互 fish 中也定义，覆盖常用系统命令的别名则仅在交互模式定义。
 
+- **目录操作**：两侧都能用 `mkcd <目录>` 创建目录并进入，或用 `mkcode <目录>` 创建目录并调用 VS Code 的 `code` 命令打开。已有目录也可用。需要独立的临时目录时，运行 `mktd` 创建并进入。
 - **开发命令**：两侧共享 Go、Maven、pip、pnpm、Cargo 和数据库快捷别名（共 29 个）。`ruff_auto [dir]` 默认处理当前目录。Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次安装指定清华镜像。
 - **Kubernetes**：`k` 调用 `kubectl`，`kk` 调用 `kubectl krew`。两侧都在 `kubecolor` 可用时着色，否则使用原生 `kubectl`。别名存在不代表工具已安装。
 - **环境变量**：两侧仅在 `LANG`、`EDITOR`、`VISUAL` 未设置或为空时设置默认值，依次为 `zh_CN.UTF-8`、`nvim`、`nvim`。若语言与预期不同，先检查上游：Ghostty 和 Alacritty 都显式传入 `LANG=zh_CN.UTF-8`。
