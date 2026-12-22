@@ -2,120 +2,125 @@
 
 [文档索引](../README.md) · [安装步骤](getting-started.md) · [部署验证](validation/README.md)
 
-本仓库是 chezmoi 的源目录（`~/.local/share/chezmoi`）。chezmoi 通过文件名前缀编码目标路径与属性，
-`chezmoi apply` 时按规则渲染到 `$HOME`。
+**要改配置，先找到真正的源文件；要判断是否部署，查目标路径而不是 Git 状态。**
+本仓库是 chezmoi 源目录，默认位于 `~/.local/share/chezmoi`。`chezmoi apply` 根据源文件名和排除规则生成 `$HOME` 下的目标。
+
+| 要回答的问题 | 从哪里查 | 如何判断 |
+| --- | --- | --- |
+| 该编辑哪个文件？ | `chezmoi source-path ~/.config/zsh/.zshrc` | 得到 `dot_config/zsh/dot_zshrc`。换成 `~/.zshrc` 查到的是链接模板。 |
+| 哪些目标会被管理？ | `chezmoi managed`、`chezmoi ignored` | 对照[已审阅的目标清单](validation/managed-targets.txt)，逐条检查本机多出或缺少的路径。 |
+| 这次会改什么？ | `chezmoi diff` | 核对内容、链接及权限；有意外差异时暂停应用，按[维护指南](maintenance.md)处理。 |
 
 [TOC]
 
 ## chezmoi 命名约定速查
 
-| 前缀 | 含义 | 本仓库示例 |
+按路径逐级解读属性。以 `private_dot_ssh/private_config` 为例：`private_dot_ssh` 声明目录 `~/.ssh`，`private_config` 单独声明其中的 `config` 文件。
+
+| 标记 | 目标含义 | 仓库示例 |
 | --- | --- | --- |
-| `dot_` | 目标名以 `.` 开头（隐藏目录/文件） | `dot_zshrc` → `~/.zshrc` |
-| `private_` | 目标仅所有者可访问：文件 0600、目录 0700 | `private_dot_ssh/private_config` → `~/.ssh/config` (0600) |
-| `symlink_` | 目标是符号链接，**文件内容即链接指向的路径** | `symlink_docker.fish` 内容为一行 OrbStack 路径 |
-| （无前缀） | 原样同名复制 | `fish_plugins` → `~/.config/fish/fish_plugins` |
+| `dot_` | 名称以 `.` 开头 | `dot_gitconfig` → `~/.gitconfig` |
+| `private_` | 收紧当前文件或目录的访问权限，不递归，也不加密 | `private_dot_ssh` 为 `0700`，`private_config` 为 `0600` |
+| `symlink_` | 文件内容是链接指向的路径 | `symlink_docker.fish` → 指向 OrbStack 补全文件的链接 |
+| `.tmpl` | 渲染模板后再生成目标 | `symlink_dot_zshrc.tmpl` 用 `{{ .chezmoi.homeDir }}` 生成绝对路径 |
+| 无标记 | 保留名称 | `fish_plugins` → `~/.config/fish/fish_plugins` |
 
-前缀可叠加，如 `private_dot_ssh` = 隐藏目录 + 该目录本身权限 0700。
-
-> 注：`private_` 前缀只作用于它直接修饰的那一级——目录得 0700、文件得 0600，目录内未再带前缀的子项保持默认 0644。
-> `dot_config`、`fish` 无 `private_` 前缀，目标为默认权限 0755；`private_dot_ssh` 声明对应目标目录为 0700；未加 `private_` 的子文件默认 0644。`dot_pi/agent` 没有私有前缀，默认目录属性为 0755、文件为 0644，不能据历史 `stat` 推断当前部署权限。`~/.ssh/config` 的源文件本身带前缀，目标为 0600；Codex 参考文件不部署（由 `.chezmoiignore` 的 `.codex/config.toml` 按目标名排除）。
+本仓库未标记为 `private_` 的普通目录和常规文件默认分别为 `0755`、`0644`。例如 `~/.config/fish/` 和 `~/.pi/agent/` 都不是私有目录。以上是[验证脚本](validation/check.py)核对的目标属性，不是对本机现有权限的测量。
 
 ## 完整映射表
 
+下表按功能列出源文件和目标；同名目录按组列出，逐文件路径见[部署清单](validation/managed-targets.txt)。**仅供参考**表示仓库保留样例，但 `apply` 不写入该文件。目录本身仍可能受管理，例如 `~/.codex/` 和 `~/.config/kitty/`。
+
 ### Shell 与 Git
 
-| 源文件 | 目标路径 | 说明 |
+| 源文件 | 目标路径 | 修改时关注 |
 | --- | --- | --- |
-| `symlink_dot_zshrc.tmpl` | `~/.zshrc` → `~/.config/zsh/.zshrc` | 模板符号链接（内容为 `{{ .chezmoi.homeDir }}/.config/zsh/.zshrc`，XDG 收敛，兼容 ~/.zshrc 路径） |
-| `symlink_dot_zimrc.tmpl` | `~/.zimrc` → `~/.config/zsh/.zimrc` | 同上（Zim 读取 ~/.zimrc 符号链接，真实文件在 ~/.config/zsh） |
-| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship；fzf 键位由 `fzf.zsh` 与 Zim `fzf` 模块、`brew shellenv` 由 Zim `zimfw/homebrew` 模块负责）、模块加载入口（aliases→fzf→sdk）—— 真实文件，symlink 目标 |
-| `dot_config/zsh/dot_zimrc` | `~/.config/zsh/.zimrc` | Zim 模块清单（仅供 zimfw 读取，非 shell 启动时 source）—— 真实文件 |
-| `dot_gitconfig` | `~/.gitconfig` | 用户/代理（github.com 走 socks5h://127.0.0.1:7890，socks5h 由代理端解析 DNS）/LFS/push 行为；`core.excludesfile = ~/.gitignore_global`（`~` 由 git 原生展开，无用户名硬编码）。旧版 `.chezmoiignore` 中按源名书写的 `dot_gitconfig` 行从不匹配任何目标、未生效，现该行已删除，本文件正常随 `apply` 部署 |
-| `dot_gitignore_global` | `~/.gitignore_global` | 全局忽略（.DS_Store、IDE、日志等） |
+| [symlink_dot_zshrc.tmpl](../symlink_dot_zshrc.tmpl) | `~/.zshrc` → `~/.config/zsh/.zshrc` | 兼容 Zsh 默认入口。修改启动内容请编辑下方的真实文件。 |
+| [symlink_dot_zimrc.tmpl](../symlink_dot_zimrc.tmpl) | `~/.zimrc` → `~/.config/zsh/.zimrc` | 让 zimfw 读取同一份模块清单。 |
+| [dot_gitconfig](../dot_gitconfig) | `~/.gitconfig` | 提交身份、编辑器、LFS、推送行为和 `safe.directory`。Git 访问 `https://github.com` 固定使用 `socks5h://127.0.0.1:7890`，不自动直连。 |
+| [dot_gitignore_global](../dot_gitignore_global) | `~/.gitignore_global` | 由 `core.excludesfile` 加载，跨仓库忽略系统文件、编辑器产物、日志和缓存。项目特有规则放入各仓库的 `.gitignore`。 |
 
 ### SSH
 
-| 源文件 | 目标路径 | 说明 |
-| --- | --- | --- |
-| `private_dot_ssh/private_config` | `~/.ssh/config` (0600) | OrbStack `Include ~/.orbstack/ssh/config` 置顶 + `Host github.com` 走 `ssh.github.com:443` + SOCKS5 自适应（`nc -z -G 2 -w 2 127.0.0.1 7890` 探测，有则 `-X 5 -x 127.0.0.1:7890` 否则直连）；ControlPath 使用 `~/.ssh/` 下的短路径，无需额外 socket 目录 |
+[private_dot_ssh/private_config](../private_dot_ssh/private_config) → `~/.ssh/config`。这里只部署客户端配置，**不部署密钥**。
+
+- `Include ~/.orbstack/ssh/config` 放在所有 `Host` 块之前。`dev`、`tst`、`ops`、`sec` 和跳板机条目是示例，使用前替换主机与密钥路径。
+- `github.com` 和 `ssh.github.com` 都连接 `ssh.github.com:443`。`ProxyCommand` 先探测 `127.0.0.1:7890`，端口可达时使用 SOCKS5，探测失败才直连。此行为与 Git HTTPS 不同。
+- `ControlPath` 在 `~/.ssh/` 下使用短路径。同一端点的不同身份用固定前缀区分连接，避免复用错误的会话。
 
 ### ~/.config/zsh/（XDG 收敛：入口 + 三模块）
 
-| 源文件 | 目标路径 | 说明 |
+[dot_config/zsh/](../dot_config/zsh/) 下的真实文件部署到 `~/.config/zsh/`。入口显式加载三个模块，增加一个 `.zsh` 文件并不会让它自动执行。
+
+| 源文件 | 目标文件 | 职责 |
 | --- | --- | --- |
-| `dot_config/zsh/dot_zshrc` | `~/.config/zsh/.zshrc` | Zsh 入口：Zim 引导、PATH、工具 eval（zoxide/mise/starship；fzf 键位由 `fzf.zsh` 与 Zim `fzf` 模块、`brew shellenv` 由 Zim `zimfw/homebrew` 模块负责）、模块加载入口（aliases→fzf→sdk）—— 与 `symlink_dot_zshrc.tmpl` 配合 |
-| `dot_config/zsh/dot_zimrc` | `~/.config/zsh/.zimrc` | Zim 模块清单（仅供 zimfw 读取，非 shell 启动时 source）—— 与 `symlink_dot_zimrc.tmpl` 配合 |
-| `dot_config/zsh/aliases.zsh` | `~/.config/zsh/aliases.zsh` | 别名与通用函数（`update-all`、`auto-update`、`y`、`ruff_auto` 等）；`update-all` 为关联数组 8 目标 `brew`/`rustup`/`tldr`/`uv`/`pnpm`/`mise`/`pi`/`zimfw`，支持传参过滤、失败计数与耗时统计；`auto-update` 为兼容旧习惯的一键入口（可选 `onproxy` 切代理后直接委托 `update-all`，覆盖目标一致）；新增 `chezc/chezs/chezdf/chezap` 四别名 |
-| `dot_config/zsh/fzf.zsh` | `~/.config/zsh/fzf.zsh` | fzf 前缀探测/缓存、全局选项、Ctrl-R/T/Alt-C 及 `frg`/`fkill`/`ftm`/`fl*` 函数 |
-| `dot_config/zsh/sdk.zsh` | `~/.config/zsh/sdk.zsh` | SDK 环境与补全（pnpm/Android NDK/Python(uv)/Go/Rust/Docker/kubectl+kubecolor） |
-| `dot_config/zsh/README.md` | —（不部署） | 函数速查与依赖；由 `**/*.md` 排除，仅仓库内查阅 |
+| `dot_zshrc` | `.zshrc` | 引导 Zim、设置 PATH、初始化工具，再按下表顺序加载三个 `.zsh` 模块。 |
+| `dot_zimrc` | `.zimrc` | zimfw 据此生成 `init.zsh`，不是第四个启动模块。 |
+| `aliases.zsh` | `aliases.zsh` | 设置编辑器默认值、别名、代理和更新函数。 |
+| `fzf.zsh` | `fzf.zsh` | 探测安装前缀，定义搜索与预览。`Ctrl-G` 绑定使用前一步设置的 `$EDITOR`。 |
+| `sdk.zsh` | `sdk.zsh` | 设置 SDK 路径，在补全系统初始化后注册 Docker、kubectl 等补全。 |
+
+加载顺序和依赖见 [Shell 指南](shell.md)，函数用法见 [Zsh 速查](../dot_config/zsh/README.md)。
 
 ### 终端与提示符
 
-| 源文件 | 目标路径 | 说明 |
+| 源文件 | 目标路径 | 启动方式及本机依赖 |
 | --- | --- | --- |
-| `dot_config/ghostty/config` | `~/.config/ghostty/config` | Ghostty 主终端配置（JetBrainsMonoNL Nerd Font Mono，`command = direct:/bin/zsh -l` 启动登录 Zsh，Gruvbox Dark 主题） |
-| `dot_config/alacritty/alacritty.toml` | `~/.config/alacritty/alacritty.toml` | Alacritty 备用配置（活跃配色为 Catppuccin Mocha，Dracula 调色板整块注释保留为模板；`[terminal.shell]` 经 Zsh 以绝对路径启动 tmux，`new -A -s main` 实现无则新建、有则 attach，且不覆盖 `[env] PATH`） |
-| `dot_config/kitty/kitty.local.conf` | —（不部署，机器本地维护） | kitty 增量个人配置（字体/光标/Catppuccin Mocha/快捷键，`shell = fish`）仅入库作参考，不随 apply 部署（被 `.chezmoiignore` 的 `**/*.local.*` 排除，`chezmoi ignored` 含 `.config/kitty/kitty.local.conf`）；目标机 `~/.config/kitty/kitty.local.conf` 各机本地维护，在 kitty 首次生成的 `~/.config/kitty/kitty.conf` 末尾手工添加 `include kitty.local.conf` 引入（仓库有意不含 kitty.conf） |
-| `dot_tmux.conf` | `~/.tmux.conf` | tmux 配置：不覆盖 `default-shell` / `default-command`（继承 tmux 默认登录 shell）、tpm 插件（yank/sensible/open/cpu/battery）、Catppuccin Mocha 顶部状态栏、鼠标与 100k 历史 |
-| （starship.toml 不在仓库） | `~/.config/starship.toml`（机器本地） | Starship 提示符配置未入库（已于 0ad1efc 移除）；zsh/fish 两侧仅负责 `starship init`，跨机迁移需自行拷贝该文件 |
+| [dot_config/ghostty/config](../dot_config/ghostty/config) | `~/.config/ghostty/config` | `command = direct:/bin/zsh -l`，主题 `Gruvbox Dark`，字体 `JetBrainsMonoNL Nerd Font Mono`。 |
+| [dot_config/alacritty/alacritty.toml](../dot_config/alacritty/alacritty.toml) | `~/.config/alacritty/alacritty.toml` | 交互式 Zsh 执行 `/opt/homebrew/bin/tmux new -A -s main`，新建或接入会话，不覆盖 `[env] PATH`。 |
+| [dot_tmux.conf](../dot_tmux.conf) | `~/.tmux.conf` | 保留 tmux 默认 shell，启用鼠标和十万行历史。Catppuccin 状态栏及其他 TPM 插件需在本机安装。 |
+| [dot_config/kitty/kitty.local.conf](../dot_config/kitty/kitty.local.conf) | 仅供参考 | 匹配 `**/*.local.*`。要使用这份 Fish 配置，在本机维护 `~/.config/kitty/kitty.local.conf`，并在 `kitty.conf` 中加入 `include kitty.local.conf`。 |
+
+Zsh 和 Fish 都能初始化 Starship，但 `~/.config/starship.toml` 不在仓库中。字体、插件目录选择和快捷键见[终端指南](terminals.md)。
 
 ### 编辑器与开发工具
 
-| 源文件 | 目标路径 | 说明 |
+| 源文件 | 目标路径 | 修改时关注 |
 | --- | --- | --- |
-| `dot_config/nvim/**` | `~/.config/nvim/**` | LazyVim 配置（`init.lua` + `lua/config/*` + `lua/plugins/*`、`lazyvim.json`（extras 声明的事实来源）、本地 colorscheme/Mason/Sidekick 插件 specs、`stylua.toml`；`lazy-lock.json` 已停止跟踪（3c3d65f），运行时生成不入库） |
-| `dot_config/nvim/README.md` | —（不部署） | 由 LazyVim starter 改写而来的仓库内说明；由 `**/*.md` 排除，仅仓库内查阅（历史排除模式误写为 `**/REAMDME.md` 未生效，已修复） |
-| `dot_config/mise/config.toml` | `~/.config/mise/config.toml` | mise 工具链声明（工具与版本见 `dot_config/mise/config.toml`） |
-| （`private_dot_claude` 已移出仓库） | `~/.claude/settings.json`（各机本地维护） | Claude Code 设置已不入库（参照 .codex 模式：源已移出仓库，由各机本地维护；`.chezmoiignore` 的 `.claude/settings.json` 行为防御性保留） |
-| `dot_codex/config.toml` | —（不部署，被 `.chezmoiignore` 的 `.codex/config.toml` 排除） | cc-switch 机器本地配置的参考快照（provider、hooks/projects trust 由各机 cc-switch 注入维护；仓库版本仅参考，实际生效值以各机 `~/.codex/config.toml` 为准） |
-
-> `~/.config/gh/config.yml` 与 `hosts.yml` 由 `gh auth login` 在目标机生成，含凭据，**不入库**（见下文“不在仓库内的重要文件”）。
+| [dot_config/nvim/](../dot_config/nvim/) | `~/.config/nvim/` | `init.lua` 启动，`lua/config/` 管理编辑器行为，`lazyvim.json` 声明 extras，`lua/plugins/` 存放插件配置，`stylua.toml` 约束格式。详见 [Neovim 指南](neovim.md)。 |
+| [dot_config/mise/config.toml](../dot_config/mise/config.toml) | `~/.config/mise/config.toml` | 工具与版本以 `[tools]` 为准。部署清单不等于安装运行时。 |
+| [dot_codex/config.toml](../dot_codex/config.toml) | 仅供参考 | `~/.codex/config.toml` 由各机维护。`~/.claude/settings.json` 同样不部署，且仓库没有对应源文件。 |
 
 ### Fish（辅助）
 
-| 源文件 | 目标路径 | 说明 |
-| --- | --- | --- |
-| `dot_config/fish/config.fish` | `~/.config/fish/config.fish` (0644) | 交互配置：interactive 时 `starship init fish`（所在目录 `fish/` 无 `private_` 前缀，为默认权限 0755） |
-| `.../completions/symlink_docker.fish` | `~/.config/fish/completions/docker.fish` | 符号链接 → OrbStack 内置补全 |
-| `.../completions/symlink_kubectl.fish` | `~/.config/fish/completions/kubectl.fish` | 同上 |
-| `.../completions/symlink_orbctl.fish` | `~/.config/fish/completions/orbctl.fish` | 同上 |
-| `.../fish_plugins` | `~/.config/fish/fish_plugins` | Fisher 插件清单（例如：fzf.fish、forgit、bass、done、autopair、sponge、puffer-fish 等） |
-| `.../conf.d/` | `~/.config/fish/conf.d/` | 先设置环境，再激活工具，最后加载别名。 |
-| `.../functions/`、`.../completions/` | `~/.config/fish/` 下同名目录 | [部署清单](validation/managed-targets.txt)只含自维护函数和补全。Fisher 插件另装到 `~/.config/fish/fisher`。 |
-| `.../.keep`（`themes/`、`conf.d/`、`functions/` 下） | —（点开头源名不参与 apply，不部署） | 空目录占位；`themes/` 仍为空，`conf.d/`、`functions/` 已有实体文件，`.keep` 为历史遗留占位 |
-| `.../fish_variables` | —（已加入 `.chezmoiignore`，不部署） | fish Universal Variables 机器本地状态 |
+[dot_config/fish/](../dot_config/fish/) → `~/.config/fish/`。仓库部署手写配置与插件清单，Fisher 把插件本体安装到独立的 `~/.config/fish/fisher/`。
 
-> Zsh 是 Ghostty 的登录 shell（`command = direct:/bin/zsh -l`）；Alacritty 经 `[terminal.shell]` 以绝对路径启动 tmux，`new -A -s main` 实现无则新建、有则 attach，且不覆盖 `[env] PATH`。Zsh 栈（XDG 收敛 + Zim 三模块）用于 Ghostty 登录入口，也用于 Alacritty 的 `-ic` PATH 初始化。Starship 提示符双侧复用；源部署 Fisher 的**插件清单**与三条 OrbStack 补全链接，插件本体由 Fisher 在目标机安装。
+| 源目录下的路径 | 目标或用途 |
+| --- | --- |
+| `conf.d/` | 同名目录，编号文件依次设置环境、激活工具、定义系统与开发别名。 |
+| `config.fish` | 同名入口，加入 Fisher 函数和补全路径，交互模式下初始化 Starship 与 zoxide。 |
+| `fish_plugins` | 同名插件清单，供 `fisher update` 同步。 |
+| `functions/*.fish`、`completions/kubecolor.fish` | 同名手写函数与补全，按需加载。 |
+| `completions/symlink_{docker,kubectl,orbctl}.fish` | 生成 `completions/` 下三个去掉 `symlink_` 的链接，指向 OrbStack 应用内的补全文件。 |
+| `themes/`、`conf.d/`、`functions/` 中的 `.keep` | Git 目录占位文件，不部署。`fish_variables` 是本机通用变量状态，也不部署。 |
 
 ### pi coding agent（四个已跟踪配置）
 
-| 源文件 | 目标路径 | 说明 |
+| 源文件 | 目标路径 | 用途 |
 | --- | --- | --- |
-| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` (0644) | 扩展包、默认 provider、steeringMode 等 |
-| `dot_pi/agent/pi-goal.json` | `~/.pi/agent/pi-goal.json` (0644) | Goal 扩展设置 |
-| `dot_pi/agent/extensions/pi-automode/config.json` | `~/.pi/agent/extensions/pi-automode/config.json` (0644) | Pi Automode 扩展设置 |
-| `dot_pi/workflows/settings.json` | `~/.pi/workflows/settings.json` (0644) | `ultracode` 触发与工作流并发/预算/进度等 |
+| `dot_pi/agent/settings.json` | `~/.pi/agent/settings.json` | 默认提供方、扩展包和交互设置 |
+| `dot_pi/agent/pi-goal.json` | `~/.pi/agent/pi-goal.json` | Goal 扩展 |
+| `dot_pi/agent/extensions/pi-automode/config.json` | `~/.pi/agent/extensions/pi-automode/config.json` | Automode 扩展 |
+| `dot_pi/workflows/settings.json` | `~/.pi/workflows/settings.json` | `ultracode` 触发、并发和预算 |
 
-> 上述目录无 `private_` 前缀，默认目标属性为 0755。Git 仅允许跟踪表中的四个配置；`.chezmoiignore` 只排除已知运行时路径，不是部署 allowlist，因此其他本地 Pi 源文件若不匹配排除规则仍可能部署。仓库不含沙箱或工具权限矩阵；安全边界与忽略规则限制见 [dev-tools.md](dev-tools.md)。
+**这四项是 Git 的跟踪范围，不是部署白名单。** `.chezmoiignore` 只排除列出的运行时路径。其他本地 `dot_pi/` 文件即便被 Git 忽略，仍可能进入家目录。上述配置也不提供沙箱或工具权限隔离，详见[开发工具指南](dev-tools.md)。
 
 ## .chezmoiignore —— 排除部分源文件不参与部署
 
-根目录的 `.chezmoiignore` 本身**不会**被 `chezmoi apply` 到 `$HOME`
-（chezmoi 对该文件名特殊处理），作用是在源目录中**排除**部分文件不参与渲染（按目标名匹配）。完整排除列表以 `.chezmoiignore` 源文件为唯一权威，涵盖本地覆盖与备份（`*.local`/`*.bak`）、已知 Pi 运行时数据（仅黑名单，不是默认拒绝策略）、仓库文档（`README.md`/`LICENSE`/`docs/`）、敏感词（`**/*token*`/`**/*secret*`/`**/*credential*`/`**/*auth.json*`/`**/hosts.yml`，`**/` 前缀使其覆盖嵌套目录）、构建产物（`**/node_modules/`、`**/.pnpm-store/`、`**/*.log*` 等，均带 `**/` 前缀以覆盖嵌套路径）与机器本地状态/配置（`.config/fish/fish_variables`、`.codex/config.toml`、`.claude/settings.json`）；`.orca/` 和 `.vscode/` ignore pattern 为防御性规则，当前无对应映射 source。
+[.chezmoiignore](../.chezmoiignore) 匹配相对家目录的**目标名**，例如 `.config/fish/fish_variables`，而不是 `dot_config/fish/fish_variables`。精确路径按根定位；要覆盖任意深度的同类文件，使用 `**/` 前缀。
 
-效果：`chezmoi diff` / `chezmoi apply` 自动跳过上述模式匹配的目标，避免污染家目录。
+| 排除对象 | 代表性规则 |
+| --- | --- |
+| 文档和许可 | `docs/`、`**/*.md`、`**/LICENSE`，包括嵌套 README。 |
+| 本地覆盖、备份和构建产物 | `**/*.local`、`**/*.local.*`、`**/*.bak`、`**/.DS_Store`、`**/*.log*`、`**/node_modules/`、`**/.pnpm-store/`、`**/xcrun_db`。 |
+| 敏感文件名 | `**/*token*`、`**/*secret*`、`**/*credential*`、`**/*auth.json*`、`**/hosts.yml`。名称匹配不会检查文件内容。 |
+| 机器状态 | Fish 通用变量、Codex 和 Claude 本地配置；Pi 的 permission-mode、sessions、npm、missions、tasks、models-store 和工作流状态。 |
+| 编辑器与工作区 | `**/.orca`、`**/.vscode` 防止对应目标部署；仓库根的 `.vscode/` 本身不是 `dot_vscode/` 映射。 |
 
-历史上的源名/目标名混淆与 README 拼写失配已修复。现在请以 `chezmoi managed` / `chezmoi ignored` 的实时输出为准：条目包含目录和脚本，不能把历史总数当作文件数或安全验收条件。新增验证资料（`docs/validation/`、[optimization.md](optimization.md)）仍由 `docs/` 整体排除；离线部署边界检查见 [validation/README.md](validation/README.md)。
+[.gitignore](../.gitignore) 则匹配 Git **源路径**，不改变已跟踪文件的状态。比如 `kitty.local.conf` 可由 Git 保存但不部署。反过来，Git 忽略的文件也可能被 chezmoi 部署。两套规则都不能代替提交前审阅。
 
 ## 仓库特性说明
 
-- **极简模板**：仅有的 `*.tmpl` 是 `symlink_dot_zshrc.tmpl` / `symlink_dot_zimrc.tmpl`（各一行 `{{ .chezmoi.homeDir }}/.config/zsh/...`，将 `~/.zshrc` 收敛至 XDG）—— 其余全部为静态文件，无 `.chezmoidata.*` 数据；无 `run_*` 脚本（历史 `run_once_create-ssh-sockets.sh` 已删除，ControlPath 改用 `~/.ssh/` 下的短路径，不依赖额外 socket 子目录）。所有机器 `chezmoi apply` 拿到同一套内容；如需进一步按机器差异化，可在现有模板基础上扩展。
-- **运行时产物不入库**：`~/.config/zsh/.gitignore` 与 `~/.config/nvim/.gitignore` 已停止管理（源树 `dot_gitignore` 已删除），运行时产物由各机自行忽略；fzf 前缀缓存位于 HOME/ZDOTDIR，不依赖任何托管 `.gitignore`。
-- **仅服务于仓库管理、不部署的文件**：根目录的 `.gitignore` 与 `.chezmoiignore` 被 chezmoi 默认忽略（源目录中点开头文件不参与 apply）；根级 `README.md`、`docs/`（本文档所在）以及全部嵌套 `README.md`（如 `zsh/README.md`、`nvim/README.md`）被 `.chezmoiignore` 排除；`.github/`（CI workflow 与 Dependabot 配置）同为仓库管理文件，不部署；根级与 `nvim/LICENSE` 文件已删除，`**/LICENSE` 模式防御性保留。
-- **不在仓库内的重要文件**：
-  - `~/.config/gh/hosts.yml` / `config.yml`——由 `gh auth login` 生成，含凭据，切勿加入仓库；
-  - `~/.zim/`——由 zimfw 自动管理（`~/.config/zsh/.zimrc` 仅为其配置，`~/.zimrc` 为符号链接）；
-  - `~/.ssh/` 除 `config` 外的密钥——不在仓库内，切勿添加；`.chezmoiignore` 只影响部署，不能防止 Git 提交，也不会按内容识别密钥；
-  - Neovim 插件本体（`~/.local/share/nvim/`）——由 lazy.nvim 安装（`lazy-lock.json` 为目标机运行时产物，已不入库）。
+- **配置与安装分开**：只有两个 Zsh 兼容链接使用 `.tmpl`，没有 `run_*` 安装脚本。`.github/`、`.gitignore`、`.chezmoiignore` 等仓库管理文件不写入家目录。
+- **运行时文件由相应工具管理**：Zim 使用 `~/.zim/`，Zsh 缓存默认在 `~/.cache/zsh/`。`lazy.nvim` 安装的插件默认在 `~/.local/share/nvim/`，运行时生成的 `lazy-lock.json` 不入库。
+- **密钥和凭据留在本机**：SSH 私钥、`~/.config/gh/hosts.yml` 和 `~/.config/gh/config.yml` 不随仓库分发。需要迁移时应单独配置，不要把整个目录导入源树。

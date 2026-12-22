@@ -2,213 +2,178 @@
 
 [文档索引](../README.md) · [文件映射](layout.md) · [验证与回归](validation/README.md)
 
+**改配置时编辑源文件，部署前审阅差异，提交前只暂存本次改动。**
+`git diff` 回答“仓库改了什么”，`chezmoi diff` 回答“应用后家目录会改什么”。两边都符合预期，才适合把同一份配置同步到其他机器。
+
+| 当前任务 | 下一步 | 完成标准 |
+| --- | --- | --- |
+| 修改配置 | 找到真实源文件，先跑离线检查，再决定是否部署。 | 检查通过，受影响的功能在目标机可用。 |
+| 同步另一台机器 | 先看[变更记录](../CHANGELOG.md)，检查本机差异，再更新源目录。 | 需要保留的内容没有被覆盖，旧配置不再重复加载。 |
+| 只更新工具或插件 | 用 `update-all` 指定目标，不必重新部署整套配置。 | 核对实际执行、跳过和失败的目标，不能只看退出码。 |
+
 [TOC]
 
 ## 日常修改流程
 
-本仓库是 chezmoi 的源目录——**永远编辑源文件，不要直接改 `$HOME` 下的目标文件**（否则下次 `apply` 会被覆盖，产生漂移）。
+以下命令以默认源目录和修改 Zsh 入口为例。在同一终端中分步运行，发现意外差异就停下来处理。
+
+**1. 确认起点。** `git status` 检查源目录中已有的工作，`chezmoi status` 检查本机目标差异。同步其他机器时，先处理两边尚未保存的改动，再用 `git pull --ff-only` 更新源目录；只同步时跳过编辑与提交。
 
 ```bash
-# 1. 编辑源文件（chezmoi edit 会直接打开源目录中的对应文件）
-chezmoi edit ~/.config/zsh/.zshrc  # XDG 真实入口（源 dot_config/zsh/dot_zshrc）
-chezmoi edit ~/.zshrc          # 注意：~/.zshrc 解析到的是一行符号链接模板 symlink_dot_zshrc.tmpl
-                                # （改 zshrc 内容请用上面一行，chezmoi source-path 实测）
-# 或直接：
-$EDITOR ~/.local/share/chezmoi/dot_config/zsh/dot_zshrc
-# 其他示例：
-chezmoi edit ~/.config/nvim/lua/config/options.lua
-
-# 2. 预览将要发生的变更（apply 前必看）
-chezmoi diff
-
-# 3. 应用到 $HOME
-chezmoi apply
-
-# 4. 验证（见下方验收清单），通过后提交
-git -C ~/.local/share/chezmoi add -A && git -C ~/.local/share/chezmoi commit -m "..."
+cd ~/.local/share/chezmoi
+git status --short
+chezmoi status
 ```
 
-> 小贴士：`chezmoi edit` 等价于用 `$EDITOR` 打开 `~/.local/share/chezmoi/` 下的对应 `dot_` / `private_` 源文件；
-> 直接编辑源文件亦可，效果相同。详见 [layout.md](layout.md) 的命名约定。
+**2. 编辑真实入口。** `~/.zshrc` 对应单行链接模板。要改启动逻辑，应编辑它指向的文件，或直接编辑仓库中的 `dot_config/zsh/dot_zshrc`。
+
+```bash
+chezmoi source-path ~/.config/zsh/.zshrc
+chezmoi edit ~/.config/zsh/.zshrc
+git diff -- dot_config/zsh/dot_zshrc
+```
+
+**3. 先验证再预览。** 按下方验收清单运行离线检查。只改文档时无需部署；配置变更则检查所有将被写入的目标，不仅是刚编辑的文件。
+
+```bash
+chezmoi diff
+```
+
+**4. 确认后应用。** `apply` 会写入真实家目录。完成后再次检查差异，按受影响的组件选择手动验证。
+
+```bash
+chezmoi apply
+chezmoi diff
+```
+
+**5. 按意图提交。** 只暂存本次修改的文件或片段，检查整个暂存区。若还包含无关改动、机器状态或凭据，先不要提交。
+
+```bash
+git add -p -- dot_config/zsh/dot_zshrc
+git diff --cached --check
+git diff --cached
+```
+
+每次提交只解决一个问题。提交说明写清动机；行为变更在正文记录验证命令、结果和未验证的范围。
 
 ## 常用命令
 
-| 命令 | 用途 |
-| --- | --- |
-| `chezmoi managed` | 列出所有被管理的目标文件 |
-| `chezmoi diff` | 源与目标的差异预览（`apply` 前必看） |
-| `chezmoi apply --dry-run` | 试运行，不实际写入 |
-| `chezmoi add <file>` | 把已有文件纳入管理（自动加 `dot_` / `private_` 前缀） |
-| `chezmoi add --encrypt` / `--template` | 需要时再启用加密/模板 |
-| `chezmoi forget <file>` | 停止管理（源文件一并删除） |
-| `chezmoi doctor` | 环境体检 |
-| `chezmoi status` | 简要漂移概览（等价 `git status` 视角） |
-| `chezmoi ignored` | 查看被 `.chezmoiignore` 排除的文件 |
-| `zimfw update` | 更新 Zim 插件（`zsh`；也可在 Zsh 或 Fish 中运行 `update-all zimfw`） |
-| `zimfw upgrade` | 升级 `zimfw` 自身（`zsh`） |
-| `zimfw init` | 重建 `${ZIM_HOME}/init.zsh`（改动 `~/.config/zsh/.zimrc` 后需要，`dot_zshrc` 会按 `-nt` 时间戳自动重建） |
-| `zimfw info` | 查看 `zimfw` 版本与模块信息 |
-| `auto-update` | 一键全量更新入口：若定义了 `onproxy` 函数则先切代理，随后直接委托 `update-all` 执行（覆盖目标一致）；定义于 `dot_config/zsh/aliases.zsh`，详见 [dev-tools.md](dev-tools.md) |
-| `update-all [targets...]` | 关联数组驱动的批量更新，支持参数选择目标（如 `update-all brew zimfw`）、带失败计数与耗时统计；覆盖 `brew` / `rustup` / `tldr` / `uv` / `pnpm` / `mise` / `pi` / `zimfw` 共 8 项；定义于 `aliases.zsh`，详见 [dev-tools.md](dev-tools.md) |
-
-> `auto-update` 与 `update-all` 均定义于 `dot_config/zsh/aliases.zsh`；`auto-update` 为兼容旧习惯的一键入口（内部委托 `update-all`），`update-all` 为支持参数过滤、失败计数与耗时统计的实际实现，二者覆盖目标一致（均含 `mise`）；详见 [dev-tools.md](dev-tools.md) 对比表。
+| 任务 | 命令 | 注意事项 |
+| --- | --- | --- |
+| 定位源文件 | `chezmoi source-path <目标>`、`chezmoi edit <目标>` | 传入家目录路径。例如 `chezmoi edit ~/.config/nvim/lua/config/options.lua`。 |
+| 判断管理范围 | `chezmoi managed`、`chezmoi ignored` | 清单也含目录；按路径核对，不按总数验收。 |
+| 检查待应用变更 | `chezmoi status`、`chezmoi diff`、`chezmoi apply --dry-run` | 分别查看概览、内容和试运行结果。 |
+| 纳入新文件 | `chezmoi add <文件>` | 先检查内容和权限。需要模板或加密时另行评估 `--template`、`--encrypt`。 |
+| 停止管理 | `chezmoi forget <文件>` | 会删除对应源文件，不等于删除家目录中的副本。 |
+| 检查环境 | `chezmoi doctor`、`zimfw info` | 后者在 Zsh 中查看 Zim 版本和模块状态。 |
+| 重建 Zim 入口 | `zimfw init` | `.zimrc` 变动后通常重启 Zsh 即可；启动逻辑按时间戳判断是否重建 `init.zsh`。 |
+| 更新 Zim | `zimfw update`、`zimfw upgrade` | 前者更新模块，后者升级管理器本身。两者都会改变本机状态。 |
 
 ## 验收清单
 
 ### 源文件离线检查（建议提交前先跑）
 
-从仓库根执行，不部署到真实 HOME，不联网、不加载真实插件或运行更新器：
+从仓库根目录执行。严格模式下跳过用例也算失败，缺少依赖时先按[验证指南](validation/README.md)补齐。
 
 ```sh
 python3 docs/validation/check.py --strict
 ```
 
-依赖、跳过项与隔离边界见 [validation/README.md](validation/README.md)，兼容性取舍见 [optimization.md](optimization.md)。
+这一步在隔离的 HOME 中检查源码和配置约定，不会向真实家目录部署，也不运行真实更新器。新增或移除目标时，对照[部署清单](validation/managed-targets.txt)逐项解释差异。涉及性能的改动另看[实验范围](optimization.md)。
 
 ### 应用后检查（手动选择，不是离线测试）
 
-**下方命令使用真实 HOME**；交互 shell 与 Neovim 首次启动可能下载插件，`zimfw update/init` 会更新或重建插件。仅在确认要对当前机器操作时逐项执行，勿整块复制进 CI 或误当纯验证。
+以下操作使用**真实家目录**。首次打开交互式 shell 或 Neovim 可能下载插件，终端测试可能打开窗口。只选相关项目，不要整段放进 CI。
 
-改动不同组件后至少跑过对应检查（覆盖 `zsh` / `zim` / `starship` / `ghostty` / `alacritty` / `nvim` / `fish` / `mise` / `git` / `chezmoi`）：
+**先处理旧版 Fish 配置。** 从旧布局迁移时，检查 `~/.config/fish/conf.d/` 下的 `00_aliases.fish`、`01_dev.fish`、`01_rev.fish`、`02_mise.fish`。源文件删除后，本机旧副本可能仍会加载。确认无独有内容后将旧文件移出 `conf.d/`，再打开新的 Fish 会话。全新安装无需这一步。
 
-```bash
-# zsh 模块（语法 + 干净启动 + 关键定义）
-for f in ~/.config/zsh/{aliases,fzf,sdk}.zsh ~/.config/zsh/.zshrc ~/.config/zsh/.zimrc; do zsh -n "$f" || exit 1; done
-# 逐文件校验（实测 zsh -n 多文件传参时只查首个）；覆盖 aliases.zsh 中的 auto-update / update-all（含关联数组、耗时统计）语法
-zsh -ic 'exit'                              # 干净启动无报错
-zsh -ic 'type ls df du; echo $EDITOR'       # 关键别名/变量（EDITOR=nvim）
-zsh -ic 'type auto-update update-all'       # 验证更新函数已加载（update-all 支持参数过滤、失败计数与耗时统计）
-# 注意：短别名 k 在 aliases.zsh 无条件定义为 kubectl；sdk.zsh 仅在 kubectl 可用时注册补全、kubecolor 可用时着色，无 kubectl 时调用 k 失败属预期
+**修改 shell 后逐文件解析。** 下面的循环在 Zsh 中运行；给 `zsh -n` 或 `fish -n` 一次传多个脚本，不能保证每个文件都被检查。两组命令分别在子 shell 内执行，失败不会退出当前终端。
 
-# Zim 插件管理器（改动 ~/.config/zsh/.zimrc 后；重启 shell 时 dot_zshrc 会按 -nt 时间戳自动重建 init.zsh）
-zsh -ic 'zimfw info'                        # 查看 zimfw 版本
-zsh -ic 'zimfw update'                      # 更新插件
-zsh -ic 'zimfw init'                        # 手动重建 init.zsh
-
-# starship 渲染
-starship prompt
-starship explain  # 可选：查看各模块判定
-
-# ghostty 配置解析（会打印生效值；ghostty CLI 需先在 Ghostty 菜单 →
-# "Install CLI tool" 安装，否则用全路径 /Applications/Ghostty.app/Contents/MacOS/ghostty）
-ghostty +show-config
-# 或：ghostty +show-config | head -n 50
-
-# neovim 无报错启动
-nvim --headless +qa
-nvim --headless -c "lua require('config.lazy')" -c "qa"  # 可选：校验 lazy spec
-
-# git 配置合法（未知键不会报错，但可确认解析；proxy 与 SSH 统一为 7890）
-git config --list --show-origin | head
-git config --get core.editor
-git config --get safe.directory
-git config --get-regexp proxy               # 应为 socks5h://127.0.0.1:7890（与 SSH ProxyCommand 7890 统一）
-# 或校验源文件：
-git config --file ~/.local/share/chezmoi/dot_gitconfig --get-regexp proxy
-
-# fish 配置语法检查（fish -n 只校验首个文件，必须逐个检查；实测多文件传参时后续文件被静默跳过）
-for f in ~/.config/fish/config.fish ~/.config/fish/conf.d/*.fish; do fish --no-config -n "$f" || exit 1; done
-
-# ⚠️ conf.d 分层重排的迁移清理：chezmoi 不删除源里移除的条目，旧四文件在其他机器
-# git pull && chezmoi apply 后仍会残留并被继续 source（与新文件双份定义、旧 k8s 别名复活），
-# 必须逐机手动清理：
-rm -f ~/.config/fish/conf.d/{00_aliases,01_dev,01_rev,02_mise}.fish
-# （新机器全新 apply 无此问题；全部存量机器清理完后可删除本段提示）
-
-# mise 环境体检
-mise doctor
-mise ls                                     # Bun/Deno/Go/Bazelisk 使用 latest；Node.js 跟踪主版本 24；Java 使用 temurin-21
-
-# alacritty：CLI 无 --print-config 子命令（0.17 实测报错），配置解析在启动时进行，
-# 冒烟启动（瞬间退出）即可验证配置可解析
-alacritty --version
-alacritty -e true
-
-# chezmoi 全局状态
-chezmoi doctor && chezmoi diff
+```zsh
+(
+  for f in ~/.config/zsh/{aliases,fzf,sdk}.zsh ~/.config/zsh/.zshrc ~/.config/zsh/.zimrc; do
+    zsh -n "$f" || exit 1
+  done
+)
 ```
 
-提交约定：小步提交、说明动机；涉及行为变化的改动在 `commit body` 里写明验证命令与结果。
-更多工具链细节见 [dev-tools.md](dev-tools.md)，完整映射见 [layout.md](layout.md)。
+```zsh
+(
+  for f in ~/.config/fish/config.fish ~/.config/fish/conf.d/*.fish; do
+    fish --no-config -n "$f" || exit 1
+  done
+)
+```
+
+**再按组件验证实际行为。** 更新命令会改变安装状态，不能替代以下检查。
+
+| 组件 | 手动检查 | 判断依据 |
+| --- | --- | --- |
+| Zsh / Zim | `zsh -ic 'type ls df du auto-update update-all; echo "$EDITOR"'`、`zsh -ic 'zimfw info'` | 启动无报错，定义和模块可见。未设置或清空 `EDITOR` 时默认为 `nvim`。 |
+| Starship | `starship prompt`、`starship explain` | 提示符能渲染，已启用模块符合预期。 |
+| Ghostty | `ghostty +show-config` | 检查实际加载值。CLI 不在 PATH 时使用 `/Applications/Ghostty.app/Contents/MacOS/ghostty`。 |
+| Alacritty | `alacritty -e true`，再正常打开一次 | 前者检查启动与解析，覆盖了默认命令；只有正常打开才能验证 tmux `main` 会话。 |
+| Neovim | `nvim --headless +qa` | 首次安装完成后启动无加载错误。具体排查见 [Neovim 指南](neovim.md)。 |
+| Git | `git config --get core.editor`、`git config --get safe.directory`、`git config --get-regexp proxy` | 确认编辑器、受信任目录和代理与本机需求一致。 |
+| mise | `mise doctor`、`mise ls` | 对照[工具声明](../dot_config/mise/config.toml)：Bun、Deno、Go、Bazelisk 使用 `latest`，Node.js 跟踪主版本 `24`，Java 使用 `temurin-21`。 |
+| chezmoi | `chezmoi doctor`、`chezmoi diff` | 解释所有残留差异，特别是应用启动后自动写回的文件。 |
 
 ## 常见问题（FAQ）
 
 ### fzf 找不到 / 快捷键失效
 
-`fzf` 安装前缀缓存放在 `$ZDOTDIR/.cache/zsh/fzf_prefix`（未设置 `ZDOTDIR` 时即 `~/.cache/zsh/fzf_prefix`；旧版 `~/.fzf_prefix_cache` 首次加载时自动清理）。升级/卸载/换机器后若失效，模块会自愈删除并重新探测；
-也可手动删除该缓存文件强制重建：
+先用 `command -v fzf` 确认可执行文件存在。能找到命令但文件列表为空时，检查 `fd` 或 `rg` 是否可用；只有补全菜单失效时，用 `zimfw info` 检查 `fzf-tab`。
 
-```bash
-rm -f ~/.cache/zsh/fzf_prefix && exec zsh
+[前缀探测逻辑](../dot_config/zsh/fzf.zsh) 会验证缓存指向的 `bin/fzf` 是否仍可执行，并在失效时重新探测。如果旧安装路径仍然有效但选错了版本，可在 Zsh 中清除缓存并重启：
+
+```zsh
+rm -f "${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix" && exec zsh
 ```
-
-详见 `dot_config/zsh/fzf.zsh` 的探测逻辑与 [shell.md](shell.md)。
 
 ### 换了代理端口 / 地址
 
-`dot_gitconfig` 中仅一处引用 `socks5h://127.0.0.1:7890`（`http "https://github.com"`，对该 URL 匹配的
-HTTP/HTTPS 远程均生效），与 `private_dot_ssh/private_config` 的 `ProxyCommand` 探测端口 `7890` 一致
-（`nc -z -G 2 -w 2 127.0.0.1 7890`），更换端口时需同步修改 Git、SSH、Zsh/Fish shell 代理设置与相关文档。
-历史遗留的冗余 `[https …]` / `[ssh "ssh.github.com"]` 段及注释化全局代理段均已清理，无需再处理旧注释。详见 [dev-tools.md](dev-tools.md) 与 [getting-started.md](getting-started.md)。
+默认端点是 `127.0.0.1:7890`。更换后同步修改四处，并更新引用该端点的指南，再运行离线检查。
+
+1. [Git](../dot_gitconfig) 的 GitHub HTTPS 专用代理，离线时不自动直连。
+2. [SSH](../private_dot_ssh/private_config) 的 `ProxyCommand`，端口探测和 SOCKS5 转发两处都要改。
+3. [Zsh 的 `onproxy`](../dot_config/zsh/aliases.zsh) 和 [Fish 的 `onproxy`](../dot_config/fish/functions/onproxy.fish)，负责当前会话的环境变量。
+
+`ofproxy` 只清除 shell 代理变量，不会改写 Git 或 SSH。若 SSH 正常而 Git HTTPS 失败，先核对 `git config --get-regexp proxy`；三条网络路径见[安装指南](getting-started.md)。
 
 ### auto-update 与 update-all 的区别
 
-`auto-update` 现为 `update-all` 的薄包装：打印 🚀 横幅、（若定义）先执行 `onproxy` 切代理，
-随后直接调用 `update-all`（无参全量）。二者覆盖目标与失败统计行为完全一致：
+**指定目标用 `update-all`，需要先切换代理再全量更新才用 `auto-update`。** 二者都会实际运行更新器，不会拉取本仓库变更。
 
-| 维度 | `auto-update` | `update-all` |
+| 需求 | 命令 | 行为 |
 | --- | --- | --- |
-| 定义位置 | `aliases.zsh` 的 `auto-update` | `aliases.zsh` 的 `update-all` |
-| 覆盖目标 | 8 项（同 `update-all`，经委托实现） | 8 项：`brew` / `rustup` / `tldr` / `uv` / `pnpm` / `mise` / `pi` / `zimfw`（含 `zimfw update`） |
-| 参数 | 无参数，固定调用 `update-all` 全量 | 支持 `update-all brew mise` 参数过滤，未传参则全量；未知目标报错并提示可用列表 |
-| 守卫与容错 | 由 `update-all` 实现 | 循环内 `command -v $name` 守卫 + `eval` 失败则 `failed++` |
-| 统计与输出 | 由 `update-all` 提供（另加 🚀 横幅与可选 `onproxy`） | 失败计数 `failed`、耗时 `mins` / `secs`、`print -P` 彩色输出（蓝标题/绿成功/黄跳过/红失败） |
-| 适用场景 | 兼容旧习惯的一键全量（含代理切换） | 需单目标更新、需查看耗时与失败统计、脚本化调用 |
+| 只更新指定工具 | `update-all brew mise` | 先验证全部目标名，出现未知名称时不会先更新一部分。 |
+| 沿用当前网络环境全量更新 | `update-all` | Zsh 依次处理 `brew`、`zimfw`、`tldr`、`mise`、`rustup`、`uv`、`pnpm`、`pi`。Fish 不含 `pnpm`，Rust 目标名为 `rust`，也接受 `rustup`。 |
+| 先启用代理再全量更新 | `auto-update` | 调用 `onproxy` 后委托无参的 `update-all`，不转发目标列表。 |
 
-> 历史：旧版 `auto_update` 曾顺序守卫调用五个 `*_update` 辅助函数（不含 `mise`），
-> 这些函数已在提交 `0af1f61` 中删除，`auto_update` 随之改为委托 `update-all`。
-
-两者均定义于 `dot_config/zsh/aliases.zsh`，`zsh -n` 已覆盖其语法校验。
-详见 [dev-tools.md](dev-tools.md) 与 `aliases.zsh` 源码。
+命令缺失计为跳过，不计入已执行数；全部跳过也可能返回成功。实际更新失败时会汇总失败目标并返回非零。排除原因后只重试失败项即可。各工具的具体更新操作见[开发工具指南](dev-tools.md)。
 
 ### Go / Python 路径强绑定个人环境
 
-- `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`（`dot_config/zsh/sdk.zsh`，与 fish `00_env.fish` 统一）
-- `uv` 镜像开关注释（`sdk.zsh`）
-
-新机器路径不一致时按需调整源文件后 `chezmoi diff` → `apply`。详见 [shell.md](shell.md) 与 `sdk.zsh` 注释。
+Zsh 的 [sdk.zsh](../dot_config/zsh/sdk.zsh) 和 Fish 的 [00_env.fish](../dot_config/fish/conf.d/00_env.fish) 都设置 `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`。如需更换路径或镜像，请两边一起改。`sdk.zsh` 中的 `uv` 镜像示例是注释，不是当前生效的配置。
 
 ### `$HOME` 与仓库出现漂移（`diff` 有输出）
 
-说明目标文件在应用后被直接改过（例如工具自动写回配置）。两种处理：
+差异可能来自刚同步的源文件、本机手改，也可能是工具启动后写回。先对照 `git diff`、最近的提交和 `chezmoi diff`，再决定保留哪一边。
 
-1. 这些改动是想要的 → 把内容合并回源文件再提交；
-2. 是临时产物 → 直接 `chezmoi apply` 覆盖回去。
-
-**不要**让漂移长期存在，否则无法分清哪边是权威版本。
-可用 `chezmoi status` / `chezmoi diff` 快速查看漂移文件列表。
+- **需要跨机共享**：把有用内容合并回源文件，重新预览、验证并提交。
+- **仅本机需要**：备份后迁到应用支持的本地覆盖文件，确认它不再属于管理目标。
+- **确认可丢弃**：审阅完整差异后再运行 `chezmoi apply`，不要用全量应用试探冲突结果。
 
 ### .chezmoiignore 生效范围
 
-`.chezmoiignore`（仓库根）控制 `chezmoi add` / `apply` 时忽略的**目标名**模式（模式按部署后的目标路径匹配，不是源文件名），当前包括：
+先区分两种问题：`git status` 看不到新文件，查 [.gitignore](../.gitignore) 的源名规则；`chezmoi diff` 里没有目标，查 [.chezmoiignore](../.chezmoiignore) 的目标名规则和 `chezmoi ignored`。
 
-- 本地覆盖与备份：`**/*.local`、`**/*.local.*`、`**/*.bak`（`**/` 前缀才能覆盖嵌套路径，如 `.config/kitty/kitty.local.conf` 仅入库不部署）、`**/.DS_Store`、`**/*.log*`
-- 仓库文档：`**/*.md`（包括根级与嵌套 README 和其他 Markdown）、`docs/`；`**/LICENSE` 行保留为防御（根级与 `nvim/LICENSE` 文件均已删除）
-- 敏感信息：`**/*token*`、`**/*secret*`、`**/*credential*`、`**/*auth.json*`、`**/hosts.yml`（覆盖嵌套路径）
-- 构建产物：`**/node_modules/`、`**/.pnpm-store/`
-- fish 机器本地状态：`.config/fish/fish_variables`（fish Universal Variables，仅本机）
-- 机器本地配置：`.claude/settings.json`、`.codex/config.toml`
-- `.orca/` 与 `.vscode/` 是防御性 ignore pattern；根 `.vscode/` 源目录当前不是 chezmoi target，具体 Git 例外由 `.gitignore` 管理
+- 精确排除项包括 `.config/fish/fish_variables`、`.codex/config.toml`、`.claude/settings.json`。`.orca/`、`.vscode/` 另有防御性规则。
+- 要覆盖嵌套路径，用 `**/` 前缀，例如 `**/*auth.json*`、`**/hosts.yml`。修改规则后用离线套件中的 `test_hygiene_rules_exclude_nested_targets` 检查嵌套样例。
+- Pi 的部署规则只排除已知运行时路径。Git 默认只跟踪四份配置，不代表其余本地源文件都不会部署。详见[文件映射](layout.md)。
 
-> ⚠️ **根锚定陷阱**：`.chezmoiignore` 模式锚定在源根，**没有 `**/` 前缀的模式只匹配仓库根**，嵌套目标仍会部署——这与全局 `.gitignore`（无内部斜杠的模式自动匹配任意层级）相反。历史与现行共出现过三次“规则静默不生效”：源名失配的 `dot_gitconfig` / `**/dot_git`、拼写错误 `**/REAMDME.md`，以及本轮修复的 `**.log` / `node_modules/` / `.pnpm-store/`。新增规则务必用 `**/` 前缀，并由 `docs/validation/check.py::test_hygiene_rules_exclude_nested_targets` 以嵌套 fixture + mutation control 守住。
-- Pi：Git 的 `.gitignore` 只允许跟踪四个已审查配置；`.chezmoiignore` 是运行时黑名单，不是部署 allowlist。它排除列出的 permission-mode/sessions/npm/missions/tasks/models-store/workflows state 与敏感路径，但其他本地 `dot_pi/` 源文件若不匹配黑名单，仍可能部署。Git 跟踪规则不能替代部署规则，提交前仍需审查 diff
-
-> 历史修正（2026-08 收口）：旧版曾按源名书写 `**/dot_git` / `**/dot_DS_Store` / `dot_gitconfig`（均不匹配目标名 `.git` / `.DS_Store` / `.gitconfig`，从未生效），且 `**/README.md` 误拼为 `**/REAMDME.md`、缺 `**/LICENSE`——现已全部按目标名改写、删除无效行并补齐。因此 `dot_gitconfig` → `~/.gitconfig` 为**正常部署目标**（旧文档称其被排除、"仅作本地参考快照"系对无效行的误读）；修复后 `chezmoi managed` 曾为 55 个目标；后续去重又删除了被更宽模式覆盖或已无对应文件的冗余行（根级 `README.md` / `LICENSE`、`docs/**`、`**/.git`、`*client_secret*`、两条 `**.md` 及已不存在的 `REPO-INSIGHT.md`），核心 targets 不变；此后 fish 配置扩容，并加入 `.config/fish/fish_variables` 至 `.chezmoiignore` 进一步排除。**以上均为历史快照数字，会随配置与 chezmoi 版本变化，请以 `chezmoi managed` 实测为准**。详见 [layout.md](layout.md)。
-
-注意：`docs/` 被忽略意味着文档改动仅在仓库内维护，不会 `apply` 到 `$HOME`。新增文档请同步更新 [layout.md](layout.md) 的索引。
+新增 Markdown 指南时请更新[根目录文档索引](../README.md)。`docs/` 不随配置部署，因此应在源目录中查阅和验证。
 
 ### 关于历史上的 `baseline` 标签
 
-旧注释曾提到用 `git show baseline:...` 找回已删除的配置（`conda`、wezterm 别名等），现已改为直接指向
-git 历史。本仓库自 `init` 提交起从未打过 `baseline` 标签（`git tag` 为空），旧内容来自更早的独立
-`zsh-config` 仓库；如确需找回请去旧仓库翻历史。不要在本仓库中创建同名标签造成混淆。
+本仓库没有名为 `baseline` 的恢复点。旧版 conda、WezTerm 等配置来自更早的 `zsh-config` 仓库，请查原仓库历史，不要在此补建同名标签。
