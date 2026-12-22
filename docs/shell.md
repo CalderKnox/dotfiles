@@ -1,83 +1,84 @@
 # Shell 栈：Zsh / Zim / Starship / Fish
 
-[文档索引](../README.md) · [Zsh 模块](../dot_config/zsh/README.md) · [终端配置](terminals.md)
+**先确认当前运行的 shell，再改对应配置。** Ghostty 直接启动登录 Zsh（`command = direct:/bin/zsh -l`）；Alacritty 用交互式 Zsh 启动 tmux，但窗格里的 shell 由 tmux 选择；kitty 的本地配置示例指定 Fish。三者的入口见[终端配置](terminals.md)。
+
+[文档索引](../README.md) · [Zsh 函数速查](../dot_config/zsh/README.md) · [维护指南](maintenance.md)
 
 [TOC]
 
-## 启动链路
+## 双侧别名与运行环境
 
-Zsh 使用 `${ZDOTDIR:-$HOME}/.zsh_history`，不会自动迁移旧的 `.zhistory`。
-历史容量在 Zim 启动前设置，environment 模块可能覆盖它。可用 `echo "$HISTSIZE $SAVEHIST"` 查看生效值。
-若要加载 Homebrew 模块，请确保启动 Zsh 前 `PATH` 中已有 `brew`。
+| 要做什么 | Zsh | Fish |
+| --- | --- | --- |
+| 重新加载或切换到 Zsh | `zshsource` 重新读取 `~/.zshrc` | `zshsource` 执行 `exec zsh`，替换当前进程 |
+| 启动新的 Fish | `fishsource` 执行 `exec fish` | 同左，替换当前进程而非重复加载配置 |
+| 修改开发快捷命令 | [aliases.zsh](../dot_config/zsh/aliases.zsh) | [20_dev.fish](../dot_config/fish/conf.d/20_dev.fish) |
+| 修改 Kubernetes 入口 | `aliases.zsh` 定义别名，[sdk.zsh](../dot_config/zsh/sdk.zsh) 提供着色和补全 | [21_k8s.fish](../dot_config/fish/conf.d/21_k8s.fish) |
 
-交互式 zsh 启动时按以下顺序执行（`~/.zshrc` 经 `symlink_dot_zshrc.tmpl` 指向 `~/.config/zsh/.zshrc`，源码为 `dot_config/zsh/dot_zshrc`）。顺序即语义——同名定义后加载者生效；`k` 在 `aliases.zsh` 定义，`sdk.zsh` 提供可选着色和补全。
+**切换 shell 后，不要假定仍有删除或覆盖确认。** 交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，Fish 中这三个别名仍停用。Fish 的应用别名在非交互 fish 中也定义，覆盖常用系统命令的别名则仅在交互模式定义。
 
-1. **Zim 引导**：缺失时下载 zimfw，随后 `zimfw init` 生成并加载 `~/.zim/init.zsh`（含补全、高亮、自动建议等）。
-2. **PATH 注入**：前置 `~/bin`、Homebrew、`/usr/local/bin`、`~/.local/bin` 等，并按目录存在性守卫注入 cargo/rustup 路径。
-3. **工具初始化**：`zoxide` / `mise` / `starship` 按 `command -v` 守卫顺序 `eval` 初始化，未安装静默跳过；`brew shellenv` 由 Zim 的 `zimfw/homebrew` 模块在 init.zsh 阶段注入（早于 rustup 守卫，避免重复 eval）；`fzf` 键位由 Zim 的 `fzf` 模块（`dot_zimrc`）与 `fzf.zsh` 分别初始化；`~/.zshrc` 不再重复。
-4. **三模块加载**：依次 `source` `aliases.zsh`（导出 `$EDITOR`/`$VISUAL`）→ `fzf.zsh`（依赖 `$EDITOR` 的 Ctrl-G 绑定）→ `sdk.zsh`（缓存补全等）。
-5. **SDK 环境**：`sdk.zsh` 无条件加载，内部逐项守卫（kubectl/docker 补全缓存）。补全缓存按真实路径/stat 身份失效；每工具内建 flock 覆盖检查、发布与加载，compiled artifact 以最终源码名生成。
-
-完整命令与守卫细节以 `dot_config/zsh/dot_zshrc` 与三模块源文件为准，模块契约详见 [`dot_config/zsh/README.md`](../dot_config/zsh/README.md)。
-
-> **环境变量说明**：Zsh/Fish 都只在 `LANG`、`EDITOR` 或 `VISUAL` 未设置或为空时设置默认值；非空的继承值会保留。Ghostty 则显式设置 `LANG=zh_CN.UTF-8`。`$EDITOR`/`$VISUAL` 由 `aliases.zsh` 导出。
-
-## Zim 模块清单（dot_config/zsh/dot_zimrc）
-
-Zim 模块由 `dot_config/zsh/dot_zimrc`（经 `symlink_dot_zimrc.tmpl` 部署为 `~/.zimrc` → `~/.config/zsh/.zimrc`）定义，按 00–16 编号分节组织（部分节下再分 x.y 小节），通过 `zimfw` 加载。核心包括基础环境（`environment`/`utility` 等）以及补全链（Homebrew 自适应路径、`zsh-completions`、`completion`、`fzf-tab`）。收尾模块为语法高亮、历史子串搜索与自动建议。提示符区（8.2）按方案组织：当前启用 Scheme B（`joke/zim-starship --if-command starship`），Scheme A（`prompt-pwd`/`duration-info`/`git-info`/`asciiship`）与备选 Scheme C/D（Powerlevel10k/Pure）已注释停用。完整清单、加载顺序与注释掉的未启用模块以 `dot_zimrc` 源码为唯一权威。
-
-> 已设置 `ZSH_AUTOSUGGEST_MANUAL_REBIND=1` 以提升末尾模块性能；`ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)` 保留在 `dot_zshrc`，但 `zsh-syntax-highlighting` 模块未启用（当前使用 fast-syntax-highlighting）。
+- **开发命令**：两侧共享 Go、Maven、pip、pnpm、Cargo 和数据库快捷别名（共 29 个）。`ruff_auto [dir]` 默认处理当前目录。Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次安装指定清华镜像。
+- **Kubernetes**：`k` 调用 `kubectl`，`kk` 调用 `kubectl krew`。两侧都在 `kubecolor` 可用时着色，否则使用原生 `kubectl`。别名存在不代表工具已安装。
+- **环境变量**：两侧仅在 `LANG`、`EDITOR`、`VISUAL` 未设置或为空时设置默认值，依次为 `zh_CN.UTF-8`、`nvim`、`nvim`。若语言与预期不同，先检查上游：Ghostty 和 Alacritty 都显式传入 `LANG=zh_CN.UTF-8`。
 
 ## Starship 提示符（机器本地 starship.toml）
 
-Starship 在 zsh（`dot_zimrc` 的 `joke/zim-starship --if-command starship` 与 `dot_zshrc` 的 `eval "$(starship init zsh)"`）与 fish（`config.fish` 内 `starship init fish`）双侧初始化；提示符配置 `starship.toml` **不在仓库内**（已于 0ad1efc 移除），实际位于机器本地 `~/.config/starship.toml`（Catppuccin Mocha 单行 powerline 布局）。跨机迁移需自行拷贝该文件；仓库侧仅保证 starship 二进制与初始化路径可用。
+**换机时单独迁移 `~/.config/starship.toml`。** 仓库只配置启动方式，不分发提示符样式。若 `starship prompt` 能渲染但外观不同，先核对本地文件；只有图标缺失时，检查[终端字体](terminals.md#字体安装与校验)。
+
+Zsh 有两个入口：Zim 的 `joke/zim-starship --if-command starship` 和 `dot_zshrc` 中显式的 `starship init zsh`。切换提示符时要同时检查两处。Fish 则在交互式 `config.fish` 中执行 `starship init fish`。
 
 ## fzf 集成要点（fzf.zsh）
 
-`dot_config/zsh/fzf.zsh` 统一管理 fzf 初始化、全局选项与交互函数，详见源文件与 [`dot_config/zsh/README.md`](../dot_config/zsh/README.md)。
-
-### 前缀探测与缓存
-
-fzf 前缀按平台自适应探测（Apple Silicon `/opt/homebrew` → Intel `/usr/local` → `~/.fzf` → `/usr`），结果缓存至 `~/.cache/zsh/fzf_prefix` 并支持自愈重探；探测后按需追加至 `$PATH`，随后带守卫地 `eval "$(fzf --zsh)"` 初始化键位与补全。该 `eval` 是 `fzf.zsh` 内的初始化点；Zim 的 `fzf` 模块（`dot_zimrc`）也会加载同一套键位。具体测试条件与缓存文件名以 `fzf.zsh` 为准。
-
-### 文件/目录列表命令
-
-`FZF_DEFAULT_COMMAND` / `FZF_ALT_C_COMMAND` / `FZF_CTRL_T_COMMAND` 的实际命令（含 `fd` 主力与 `rg` 兜底、排除列表）均在 `fzf.zsh` 中定义，通过 `exclude_list` 变量展开。以源文件 `dot_config/zsh/fzf.zsh` 为唯一权威。
+Zsh 的快捷键、候选列表和预览都在 [fzf.zsh](../dot_config/zsh/fzf.zsh)。先区分是**进不了选择器**、**列表缺项**，还是**选中后动作不对**。
 
 ### 全局键位与选项
 
-`FZF_DEFAULT_OPTS`（布局、颜色、全部键位绑定）集中在 `fzf.zsh` 中定义——**键位绑定直接写在源文件里，以 `fzf.zsh` 源码为准**，本节不再逐字抄录。要点：
+- **命令行中**：`Ctrl-R` 查历史，`Ctrl-T` 选文件，`Alt-C` 切目录。
+- **普通选择器中**：`Tab` / `Shift-Tab` 切换多选，`Ctrl-P` 切换预览，`Ctrl-Y` 复制当前项，`Ctrl-G` 用 `$EDITOR` 打开当前项。编辑器在加载配置时确定；改了 `$EDITOR` 后需重新加载。`Ctrl-E` 的 VS Code 绑定未启用。
 
-- 编辑器打开键位原为 `ctrl-o`，现改为 `ctrl-g`（`ctrl-g:execute($EDITOR -- {} >/dev/tty 2>&1)`，`$EDITOR` 由 `aliases.zsh` 导出）；
-- 原 `ctrl-e:execute(code {} &> /dev/tty)` 的 VS Code 打开绑定已**注释**（仅保留注释行，不再生效）；
-- 保留 Tab/Shift-Tab 默认多选切换行为，不重绑定为纯移动。
+### 文件/目录列表命令
 
-专项 `FZF_CTRL_R_OPTS` / `FZF_CTRL_T_OPTS` / `FZF_ALT_C_OPTS`（排序、预览、提示语等）亦在同文件中定义，以源文件为准。
+默认搜索和 `Ctrl-T` 共用文件列表；`Alt-C` 单独列目录。安装了 `fd` 时两者都限制为五层并应用排除清单，只有文件列表显式包含隐藏项。没有 `fd` 时改用 `rg`，目录由文件路径推导，因此空目录不会出现。预览文件用 `bat`，预览目录用 `lsd`。
 
-### 交互函数
+### 前缀探测与缓存
 
-`fzf.zsh` 提供 `frg`（内容搜索预览并跳转）、`fkill`/`find_large_files`/`ftm`（进程/大文件/tmux 会话）以及 `flf`/`flkill`/`flnet`/`fluser`（`lsof` 浏览）等交互函数，函数列表与依赖见源文件 `dot_config/zsh/fzf.zsh`。预览共享 `LSOF_PREVIEW` 片段（直接使用 fzf 的 PID 字段，不再启动 awk）。`fkill`/`flkill` 在发信号前校验全部正整数 PID 并去重；`frg` 拒绝非正整数行号，避免文件名中的冒号变成 Neovim `+Ex` 命令，含冒号文件名仍不支持可靠导航。详见源文件。
+快捷键失效时，先用 `command -v fzf` 确认实际执行的程序。模块依次探测 `/opt/homebrew/opt/fzf`、`/usr/local/opt/fzf`、`~/.fzf`、`/usr`，只把缺少的 `bin` 目录**追加**到 `PATH`，不会覆盖排在前面的版本。
 
-### 包管理更新函数（aliases.zsh）
-
-`auto-update` 与 `update-all` 定义于 `dot_config/zsh/aliases.zsh`，前者为兼容旧习惯的一键入口（可选 `onproxy` 后委托后者），后者为关联数组驱动的批量更新（支持参数过滤、失败计数与耗时统计）。覆盖目标、任务定义与彩色输出细节均以 `aliases.zsh` 源文件为准，详见 [dev-tools.md](dev-tools.md) 与源文件。
+`${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix` 缓存安装前缀；缓存指向的程序不可执行时会重新探测。Zim 也声明了 fzf 模块，`fzf.zsh` 只在 `fzf --zsh` 成功时加载输出，`dot_zshrc` 不再重复执行。
 
 ### fzf-tab
 
-`Aloxaf/fzf-tab` 由 `dot_config/zsh/dot_zimrc` 经 zimfw 加载，`fzf.zsh` 仅保留 `zstyle` 配置（补全排序、描述格式、颜色、`fzf-preview`、`fzf-flags` 等）。完整 `zstyle` 列表以 `fzf.zsh` 与 `dot_zshrc` 的 配置为准。`dot_zshrc` 在 Zim 加载前设置 `matcher-list` 和 `menu`，completion 模块可能覆盖这两项。普通 fzf 动作使用 `sh -c`；fzf-tab 的 CLI flags 单独覆盖为 `zsh -f -c`，因为其预览初始化包含 Zsh 专属语法。
+若只有按 `Tab` 补全时异常，检查 Zim 是否在 `completion` 之后加载了 `Aloxaf/fzf-tab`。普通 fzf 动作用 `sh -c`，补全预览需要 Zsh 语法，因而在 `fzf-flags` 中单独指定 `zsh -f -c`。这里 `Tab` 表示接受当前项，而非多选。
+
+### 交互函数
+
+搜正文用 `frg`，切换 tmux 会话用 `ftm`，查看端口占用用 `flnet`。参数、依赖和发送进程信号前的注意事项见 [Zsh 函数速查](../dot_config/zsh/README.md#函数速查)。
+
+## 启动链路
+
+`~/.zshrc` 和 `~/.zimrc` 分别链接到 `~/.config/zsh/` 下的同名文件。排查启动顺序时，从 [dot_zshrc](../dot_config/zsh/dot_zshrc) 依次检查：
+
+1. **历史与 Zim**：历史写入 `${ZDOTDIR:-$HOME}/.zsh_history`，不会自动迁移 `.zhistory`。历史容量先于 Zim 设置，`environment` 模块可能覆盖它；用 `echo "$HISTSIZE $SAVEHIST"` 查看最终值。
+2. **路径与初始化**：Zim 先加载，随后才补齐 `~/bin`、Homebrew、`/usr/local/bin` 和 `~/.local/bin` 等目录。因此要启用 `zimfw/homebrew`，启动前 `PATH` 就得能找到 `brew`。`zoxide`、`mise`、`starship` 各自成功生成初始化脚本后才执行；接着按目录是否存在补入 Cargo 和 rustup 路径。
+3. **个人模块**：按 `aliases.zsh` → `fzf.zsh` → `sdk.zsh` 顺序逐文件加载。前者先导出编辑器供 `Ctrl-G` 使用，最后一个模块依赖 Zim 已初始化的补全系统。末尾另设 `PNPM_HOME` 及其 `bin` 路径。
+
+## Zim 模块清单（dot_config/zsh/dot_zimrc）
+
+修改插件请编辑 [dot_zimrc](../dot_config/zsh/dot_zimrc)，不要改生成的 `~/.zim/init.zsh`。首次启动缺少 `zimfw.zsh` 时会尝试下载；`init.zsh` 缺失或不比 `.zimrc` 新时，启动脚本会尝试安装缺失模块并重建它。
+
+补全按 `zsh-completions` → `completion` → `fzf-tab` 加载。当前高亮由 `fast-syntax-highlighting` 提供，不是 `zsh-syntax-highlighting`；提示符只启用方案 B，其他方案均为注释。排查插件冲突时以生效的 `zmodule` 行及其条件为准。
 
 ## Fish 的角色
 
-Zsh 是 Ghostty 的登录 shell：Ghostty 以 `command = direct:/bin/zsh -l` 启动；Alacritty 经 `[terminal.shell]` 执行 `/bin/zsh -ic "exec /opt/homebrew/bin/tmux new -A -s main"`，不覆盖 Alacritty 的 `[env] PATH`，会话不存在时新建、存在时 attach；kitty 以 `shell = /opt/homebrew/bin/fish --login --interactive` 固定（kitty 主配置为机器本地维护，仓库仅保留 kitty.local.conf 作参考、不参与部署）。Zsh 栈（XDG 收敛 + Zim 三模块）用于 Ghostty 登录入口，也用于 Alacritty 的 `-ic` PATH 初始化（`~/.zshrc` 经 symlink 指向 `~/.config/zsh/.zshrc`）。仓库中 `dot_config/fish/`（部署后为 `~/.config/fish/`）提供：`config.fish` 在 interactive 时初始化 Starship 与 zoxide，`fish_plugins`声明插件清单，fisher 将插件安装于 `~/.config/fish/fisher`（`fisher_path`，退出 chezmoi 管理域），`config.fish` 把其 functions/completions/conf.d 注入搜索路径；`conf.d` 六文件分层（00_env/01_activate/10_sys/20_dev/21_k8s/22_rev）承载环境与别名，可调用大函数（update-all、onproxy、y、serve 等）在仓库 `functions/` 惰性加载（首次调用才 source），`completions/` 含 kubecolor 补全与 OrbStack docker/kubectl/orbctl symlink 补全。Fish 侧已初始化 Starship、zoxide（`config.fish` 的 `zoxide init fish` 与 fzf_zoxide 插件）与 fzf 键位（fzf.fish 插件经 fisher_path 生效，不写入仓库 functions/）；mise 已双侧接入（zsh 侧 `dot_zshrc` 的 `eval "$(mise activate zsh)"` + fish 侧 `conf.d/01_activate.fish` 守卫激活），详见 `dot_config/fish/` 源目录与 [layout.md](layout.md)。
+Fish 不读取 Zsh 模块。若切换后只有插件快捷键缺失，先确认已安装 Fisher，再在 Fish 中运行 `fisher update`，根据 [fish_plugins](../dot_config/fish/fish_plugins) 安装或更新 `fzf.fish`、`fzf_zoxide.fish` 等插件。
 
-## 双侧别名与运行环境
+- [config.fish](../dot_config/fish/config.fish) 从 `~/.config/fish/fisher` 加载插件的函数、补全和启动脚本；交互模式下再初始化 Starship 和 zoxide。不要把插件副本放进仓库的 `functions/`。
+- [conf.d](../dot_config/fish/conf.d) 按编号组织环境、mise 激活、系统命令、开发、Kubernetes 和逆向工具。[functions](../dot_config/fish/functions) 中的 `update-all`、`onproxy`、`y`、`serve` 等函数按需加载；[completions](../dot_config/fish/completions) 包含 kubecolor 补全和指向 OrbStack 的链接。
 
-Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次 pip 安装指定清华镜像。
+## 更新与验证
 
-Fish 与 Zsh 共享常用个人别名，包括 Go 6 个、Maven 5 个、pip 5 个、pnpm 5 个、Cargo 6 个、数据库 2 个（共 29 个），以及两套 AI 配置入口名称。`k` 和 `kk` 通过 `kubectl`，安装 `kubecolor` 时两侧均使用彩色包装；未安装时回退到原生 kubectl。`ruff_auto [dir]` 在两侧接受相同目标。
+### 包管理更新函数（aliases.zsh）
 
-`fishsource` 执行 `exec fish`；`zshsource` 在 zsh 中重新加载配置，在 fish 中执行 `exec zsh`，因为 fish 不能解析 zsh 配置。交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，删除前或覆盖目标前会提示确认。Fish 中这三个别名仍停用。Fish 的应用别名在非交互 fish 中也定义，覆盖常见系统命令的别名仅在交互 shell 定义；Zsh 的个人别名由交互式 `.zshrc` 加载。两侧还共享代理回环豁免和编辑器默认值守卫。
+只更新 Zim 模块用 `update-all zimfw`。要选择多个目标，直接传给 `update-all`；不要传给 `auto-update`，它会尝试开启代理并执行全量更新。两侧都接受 `rustup`，但 [Fish 版](../dot_config/fish/functions/update-all.fish) 将其映射为 `rust`，且不包含 Zsh 的 `pnpm` 目标。更多更新选项见[开发工具链](dev-tools.md)。
 
-共享别名归一化后必须取值等价，引号风格、`${HOME}` 与 `~`、`$PWD` 的引用方式、`$fish_pid` 与 `$$` 的写法差异都落在归一化范围内。`zshsource` 在两侧有不同的定义，`rm`/`cp`/`mv` 仅在 Zsh 定义为别名。`docs/validation/check.py` 中的 `test_shell_alias_inventory_parity` 校验此约定。
-
-非 alias 的 update-all 输出细节、Rust 目标名和 fzf 生态集成仍有差异。可通过 `python3 docs/validation/check.py --strict` 在隔离环境检验别名清单及实际参数转发。
+改动共享别名后，在仓库根目录运行 `python3 docs/validation/check.py --strict`。`test_shell_alias_inventory_parity` 会归一化引号、家目录和进程 ID 等写法再比较两侧定义；`zshsource`、文件操作确认等差异需显式登记。手动检查见[维护指南](maintenance.md)。
