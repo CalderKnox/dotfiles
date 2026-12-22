@@ -1,14 +1,14 @@
 # mise global tool versions (chezmoi: dot_config/mise/config.toml -> ~/.config/mise/config.toml, default perms)
 # `mise use -g <tool>@<version>` 更新本文件；`mise install` 同步安装。
-# bun/deno/go/pnpm 使用 latest 浮动选择器；node 固定为 24.19.0。
-# 浮动选择器的跨机器版本可能不同；更新 node pin 前请确认兼容性并验证。
+# 版本选择以 [tools] 为准；latest 与主版本选择器在不同机器上可能解析到不同版本。
+# pnpm 单独安装，不由此文件管理。
 # 工具清单与安装说明见 docs/dev-tools.md 与 aliases.zsh 的 update-all。
 # Author: Payne
 
 [tools]
 bun = "latest"  # JS 运行时与包管理 (Bun)
 deno = "latest"  # JS/TS 运行时 (Deno)
-node = "24"  # Node.js pinned version (pnpm depends on Node; change this pin deliberately).
+node = "24"  # Node.js major version
 go = "latest"  # Go 工具链 (GOPATH 统一为 ~/.local/share/go，见 zsh/sdk.zsh 与 fish/00_env.fish)
 java = "temurin-21"
 bazelisk = "latest"
