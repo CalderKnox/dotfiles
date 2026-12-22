@@ -1,10 +1,35 @@
 # 优化验证记录
 
-[文档索引](../README.md) · [离线检查](validation/README.md)
+[文档索引](../README.md) · [离线检查](validation/README.md) · [维护指南](maintenance.md)
 
-实际 tmux 集成采用本机源码的副本，不联网安装；collector 都被 stub：
+**可复现的改进是减少重复工作，不是整个 Shell 的启动时间。** 在模拟时钟偏差的实验中，连续加载 12 次 Docker 补全，旧版每次都调用生成器，当前实现只调用 1 次。实验不包含真实 Docker、Zim 下载或终端渲染。
 
-| 插件 | 被检查的 revision |
+[TOC]
+
+## 如何复现补全缓存实验
+
+在包含历史提交 `b4e8bac` 的仓库根目录运行：
+
+```sh
+python3 docs/validation/benchmark_cache.py --revision b4e8bac
+```
+
+[实验脚本](validation/benchmark_cache.py)把替身程序的修改时间设到未来一小时，在隔离的 Zsh 中对比历史版本与[当前加载器](../dot_config/zsh/sdk.zsh)。默认每组采样三次，每次加载 12 次。先看 `generator_calls`，再看耗时：
+
+| 对照组 | 本次复测的生成器调用次数 | 如何判读 |
+| --- | --- | --- |
+| 历史基线 `b4e8bac` | `12, 12, 12` | 文件时间始终晚于缓存，重复生成 |
+| 当前实现 | `1, 1, 1` | 每次采样只在首次加载时生成，后续复用 |
+
+如果当前组任一样本不为 1，脚本会以非零状态退出。`median_seconds` 包含进程启动和替身脚本开销，不适合外推真实启动提速比例。验证并发刷新、字节码加载和重复初始化时，另跑[严格回归](validation/README.md#主要验收入口)。
+
+## 本机集成的证据范围
+
+以下是历史验证环境（2026-10），不是安装要求或版本锁定：chezmoi v2.73.1、Zsh 5.9、Fish 4.9.3、fzf 0.74.5、tmux 3.8、Neovim 0.12.6、kitty 0.49.2。
+
+[tmux 离线集成](validation/README.md#实际-tmux-插件版本的离线集成)运行本机插件副本的初始化代码，以替身代替状态栏采集器。下表记录当时的输入版本；脚本不会自动校验这些提交。升级后应使用新副本重新验证。
+
+| 插件 | 已验证的提交 |
 | --- | --- |
 | Catppuccin tmux | `b2f219c00609ea1772bcfbdae0697807184743e4`（2.1.3） |
 | tmux-cpu | `bcb110d754ab2417de824c464730c412a3eb2769` |
@@ -13,22 +38,12 @@
 
 ## 保留边界与兼容性决定
 
-- 未 apply 到真实 HOME，未执行真实更新器/killer，也未 bootstrap 编辑器或联网；
-  native terminal parser 不等于 GUI 体验或字体渲染验证。
-- `frg` 仍不提供可靠 colon 文件名导航；危险非数字行字段被拒绝，但完整 NUL/结构化
-  协议属于另外的功能改造。
-- executable stat 不是密码学内容 hash，也不识别保持不变的 shim 后端；这里的 Docker/
-  kubectl 解析为实际本机二进制。锁文件保留是正确的稳定 inode 协议，不是泄漏。
-- Fish conf.d 的非交互 aliases 边界与 alternate-XDG Fisher 迁移保持既有行为；所有测试
-  必须同时隔离 HOME/XDG，不能只设 alternate XDG。
-- `uv_resync`（Zsh 目标 HOME、Fish 目标项目目录）当前在两个 shell 中都以注释模板
-  保留、**未启用**；对应测试只校验模板存在，启用后会自动恢复行为断言。将来若启用，
-  它仍是主动调用的破坏性操作，不是无损同步。
-- `bak` 保留 shell 原有命名与覆盖策略，不保证并发同一时间戳备份的事务性。
-- symlink 模板使用 HOME；指定另一个 destination 而不隔离 HOME
-  不构成安全 apply 沙箱。常规 HOME 部署契约没有改变。
-- 浮动 mise/plugin 选择保留；本次验证覆盖所列本机版本，不保证所有历史或未来版本。
-- **没有测量真实 shell 全链路启动时间，不声明整体提速百分比。** 可证明的性能收益是
-  generator/提取子进程调用数、真实 bytecode 消费和不再增长的 reload 状态。
-- LazyVim 会将版本与更新记录写回 `lazyvim.json`，Fisher 也会改写 `fish_plugins`。
-  更新后用 `chezmoi diff` 区分需要保留的插件选择和本机生成的状态。
+| 场景 | 已知限制与处理方式 |
+| --- | --- |
+| 缓存失效 | 文件元数据不是内容哈希。若 shim 本身不变，仅替换后端，缓存可能无法察觉。保留锁文件是为了让并发进程锁定同一 inode。 |
+| 搜索与备份 | `frg` 拒绝非法行号，但不能可靠跳转到含冒号的文件名。`bak` 沿用各 Shell 的命名与覆盖策略，同一时间戳的并发备份不保证互不覆盖。 |
+| 破坏性操作 | `uv_resync` 在两个 Shell 中均为未启用的注释模板。Zsh 版本以家目录为目标，Fish 版本以项目目录为目标；模板存在不代表可以无损同步。 |
+| 环境隔离 | Fish 的非交互别名和 Fisher 路径受启动环境影响。测试应同时隔离 `HOME` 与 XDG 目录；链接模板也使用 `HOME`，仅改部署目标并不安全。 |
+| 升级与写回 | mise 和插件使用浮动版本。LazyVim 可能改写 `lazyvim.json`，Fisher 可能改写 `fish_plugins`。升级后用 `chezmoi diff` 区分要保留的选择与本机状态。 |
+
+离线检查不验证真实部署、更新器、进程终止、插件下载、GUI 或字体渲染。涉及这些行为时，按[维护指南](maintenance.md#验收清单)选择对应的人工检查。
