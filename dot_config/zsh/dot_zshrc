@@ -4,8 +4,8 @@
 # Description : Zim 框架安装块 + 个人环境初始化。结构：
 #   ① PATH 收敛（~/bin、Homebrew、~/.local/bin 前置；~/.cargo & rustup 仅当
 #      目录存在且 PATH 尚未包含时前置，重复 source 幂等）
-#   ② 惰性初始化（zoxide/mise/starship 逐项 command -v 守卫；fzf 键位/补全
-#      由 fzf.zsh 内带守卫地 eval 一次，唯一初始化点，避免双重加载）
+#   ② 工具初始化（zoxide/mise/starship 逐项 command -v 守卫；fzf 键位和补全
+#      见 dot_zimrc 的条件模块及 fzf.zsh 的本地初始化）
 #   ③ 外部配置 source（aliases → fzf → sdk，顺序即语义）
 # Guards     : 所有工具初始化均 command -v 守卫，未装静默跳过；PATH 追加均带
 #              目录存在性 + 去重双守卫（冒号定界 + typeset -U 去重）

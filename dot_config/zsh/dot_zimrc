@@ -2,9 +2,8 @@
 # ~/.zimrc (chezmoi: dot_zimrc) —— Zim 框架模块清单
 # =============================================================================
 # Description : 仅供 zimfw 读取以生成 ~/.zim/init.zsh；shell 启动时不 source。
-#               分类：基础环境 / 提示符 / 补全 / 末尾模块（语法高亮、历史搜索、
-#               自动建议）。注释掉的模块（fzf / zsh-syntax-highlighting / zfm）
-#               未加载，由 fzf.zsh 与 fast-syntax-highlighting 等替代。
+#               每个模块只声明一次。补全定义先于 completion；zoxide、fzf 与
+#               fzf-tab 在 completion 之后，语法高亮和历史搜索之前加载。
 # Author      : Payne
 # zimfw docs  : https://github.com/zimfw/zimfw
 # Update      : `zimfw install` 重新生成 ~/.zim/init.zsh；新增模块放 utility 之后、
@@ -45,13 +44,6 @@ zstyle ':zim:zmodule' use 'git'
 # Sets sane Zsh built-in environment options.
 # Zsh 基础选项、历史记录及通用环境行为。
 zmodule environment
-# Provides handy git aliases and functions.
-zmodule git
-zmodule wfxr/forgit
-zmodule unixorn/git-extra-commands
-
-zmodule fzf --if-command fzf
-zmodule wfxr/forgit --source forgit.plugin.zsh --if-command fzf
 
 # Applies correct bindkeys for input events. Add one of the following to the
 # beginning of your ~/.zshrc to set your preferred editor keymap to emacs or vi
@@ -119,6 +111,8 @@ zmodule shanwker1223/zim-alias-finder
 
 # 4.1 Git 别名与函数。
 zmodule zimfw/git --if-command git
+zmodule unixorn/git-extra-commands
+zmodule wfxr/forgit --source forgit.plugin.zsh --if-command fzf
 
 # 4.2 GitHub CLI。
 # zmodule joke/zim-github-cli --if-command gh
@@ -184,9 +178,6 @@ zmodule hlissner/zsh-autopair
 # 7.2 命令行 vi 模式增强。
 # 若启用，需要重新审计 input 和其他插件的快捷键。
 # zmodule jeffreytse/zsh-vi-mode
-
-
-zmodule antoineco/zim-zoxide --if-command zoxide
 
 # <-- Normally new modules should be added here. Check each module documentation
 # for any caveats.
@@ -278,9 +269,7 @@ zmodule zimfw/fzf --if '(( $+commands[fzf] && ($+commands[bfs] || $+commands[fd]
 # 必须位于 completion 之后，ZLE 包装插件之前。
 # ==============================================================================
 
-# <!-- zmodule fzf -->  # disabled: replaced by Aloxaf/fzf-tab + fzf.zsh
 # fzf-tab: replace Zsh's default completion menu with fzf-powered fuzzy search.
-# zmodule Aloxaf/fzf-tab
 zmodule Aloxaf/fzf-tab --source fzf-tab.plugin.zsh --if-command fzf
 
 # ==============================================================================

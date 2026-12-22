@@ -643,34 +643,43 @@ class SourceChecks(Fixture):
     self.assertIn("set -gx no_proxy", onproxy)
 
   def test_zimrc_optional_module_guards(self):
-    active = [
-      line.strip()
-      for line in (ZSH / "dot_zimrc").read_text().splitlines()
-      if line.strip() and not line.lstrip().startswith("#")
-    ]
-    self.assertIn("zmodule fzf --if-command fzf", active)
-    self.assertIn("zmodule antoineco/zim-zoxide --if-command zoxide", active)
-    self.assertIn("zmodule joke/zim-starship --if-command starship", active)
-    active_modules = set()
-    for line in active:
-      tokens = shlex.split(line)
-      if len(tokens) >= 2 and tokens[0] == "zmodule":
-        module = tokens[1]
-        active_modules.add(module)
-        if module in {"fzf", "zimfw/fzf"}:
-          with self.subTest(line=line):
-            self.assertTrue(
-              "--if-command" in tokens or "--if" in tokens,
-              f"optional fzf module must be guarded: {line}",
-            )
-        elif module == "antoineco/zim-zoxide":
-          with self.subTest(line=line):
-            self.assertIn("--if-command zoxide", line)
-        elif module == "joke/zim-starship":
-          with self.subTest(line=line):
-            self.assertIn("--if-command starship", line)
+    modules = {}
+    for line in (ZSH / "dot_zimrc").read_text().splitlines():
+      tokens = shlex.split(line, comments=True)
+      if not tokens or tokens[0] != "zmodule":
+        continue
+      # Zim resolves short names and zimfw/<name> to the same module.
+      module = tokens[1] if "/" in tokens[1] else f"zimfw/{tokens[1]}"
+      self.assertNotIn(module, modules, f"duplicate Zim declaration: {line}")
+      modules[module] = tokens[2:]
+
+    for module, command in (
+      ("zimfw/git", "git"),
+      ("wfxr/forgit", "fzf"),
+      ("antoineco/zim-zoxide", "zoxide"),
+      ("joke/zim-starship", "starship"),
+    ):
+      with self.subTest(module=module):
+        self.assertIn(module, modules)
+        options = modules[module]
+        self.assertIn(("--if-command", command), list(zip(options, options[1:])))
+
+    order = list(modules)
+    for module in ("antoineco/zim-zoxide", "zimfw/fzf", "Aloxaf/fzf-tab"):
+      self.assertLess(order.index("zimfw/completion"), order.index(module))
+    self.assertEqual(modules["zimfw/fzf"][0], "--if")
+    predicate = modules["zimfw/fzf"][1]
+    cases = {(): 1, ("fzf",): 1, ("rg",): 1}
+    cases.update({("fzf", backend): 0 for backend in ("bfs", "fd", "rg", "ugrep")})
+    for tools, expected in cases.items():
+      with self.subTest(tools=tools):
+        # A fresh shell sees only the executables from this case.
+        definitions = "".join(f"hash {tool}=/bin/sh\n" for tool in tools)
+        result = self.shell(definitions, predicate + "\n", env={"PATH": str(self.bin)})
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(result.returncode, expected)
     self.assertEqual(
-      active_modules
+      modules.keys()
       & {
         "zimfw/prompt-pwd",
         "zimfw/duration-info",
