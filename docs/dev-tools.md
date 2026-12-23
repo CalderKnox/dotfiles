@@ -4,7 +4,7 @@
 
 **`chezmoi apply` 同步配置，不安装工具，也不迁移登录状态。** 换机时，先核对 Git 身份和 GitHub 连接方式，再安装 mise 声明的工具。`gh` 登录与 Codex 配置留在本机；Pi 会同步四份配置，但不会因此获得隔离环境。
 
-[TOC]
+[Git 身份与提交范围](#git--dot_gitconfig--gitconfig) · [GitHub 登录](#github-cli--gh) · [工具版本](#mise--dot_configmiseconfigtoml) · [Codex](#codex--dot_codexconfigtoml) · [Pi](#pi-coding-agent--dot_pi)
 
 ## Git — `dot_gitconfig` → `~/.gitconfig`
 
@@ -17,9 +17,16 @@ git config --show-origin --get core.excludesfile
 ```
 
 - **提交时打不开编辑器**：`core.editor` 指定 `code --wait`，优先于 shell 的 `EDITOR=nvim`。确保 `code` 在 `PATH` 中，或在当前仓库覆盖 `core.editor`。
-- **新文件没有出现在 `git status` 中**：用 `git check-ignore -v -- 路径` 定位命中的规则。[全局忽略文件](../dot_gitignore_global) 除缓存和构建产物外，还会匹配含空格的名称、以数字开头且含点的文件名。项目例外放在仓库的 `.gitignore`；例如[本仓库](../.gitignore)仅放行根目录 `.vscode/` 下的 `extensions.json` 和 `settings.json`。
 - **首次推送新分支**：新仓库初始分支为 `main`，默认推送当前分支并自动设置上游。此配置没有设置 `pull.rebase`。
 - **检出 LFS 文件失败**：`filter.lfs.required` 为 `true`。处理这类文件需要 `git-lfs`，普通仓库不依赖它。
+
+### 新文件未出现在 Git status 中
+
+先在项目根目录运行 `git check-ignore -v -- .env.example 2026.01/report.txt`，把示例换成缺失的路径。输出会给出规则来源、行号和匹配模式。
+
+[全局规则](../dot_gitignore_global)会忽略含空格的名称、以数字开头且含点的名称，以及 `.env` 和 `.env.*`。因此 `2026.01/` 下的文件也会消失，`2026/` 则不受这条数字规则影响。
+
+如果团队需要共享根目录的环境模板，先确认内容不含凭据，再在项目的 `.gitignore` 中加入 `!/.env.example`。若父目录也被忽略，先放行父目录。最后用 `git status --short --untracked-files=all` 核对新增文件。
 
 ## GitHub CLI — `gh`
 

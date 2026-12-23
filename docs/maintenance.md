@@ -11,8 +11,6 @@
 | 同步另一台机器 | 先看[变更记录](../CHANGELOG.md)，检查本机差异，再更新源目录。 | 需要保留的内容没有被覆盖，旧配置不再重复加载。 |
 | 只更新工具或插件 | 用 `update-all` 指定目标，不必重新部署整套配置。 | 核对实际执行、跳过和失败的目标，不能只看退出码。 |
 
-[TOC]
-
 ## 日常修改流程
 
 以下命令以默认源目录和修改 Zsh 入口为例。在同一终端中分步运行，发现意外差异就停下来处理。
@@ -166,7 +164,7 @@ Zsh 的 [sdk.zsh](../dot_config/zsh/sdk.zsh) 和 Fish 的 [00_env.fish](../dot_c
 
 ### .chezmoiignore 生效范围
 
-先区分两种问题：`git status` 看不到新文件，查 [.gitignore](../.gitignore) 的源名规则；`chezmoi diff` 里没有目标，查 [.chezmoiignore](../.chezmoiignore) 的目标名规则和 `chezmoi ignored`。
+先区分两种问题：`git status` 看不到新文件，用 [git check-ignore](dev-tools.md#新文件未出现在-git-status-中) 定位项目或全局规则；`chezmoi diff` 里没有目标，查 [.chezmoiignore](../.chezmoiignore) 的目标名规则和 `chezmoi ignored`。
 
 - 精确排除项包括 `.config/fish/fish_variables`、`.codex/config.toml`、`.claude/settings.json`。`.orca/`、`.vscode/` 另有防御性规则。
 - 要覆盖嵌套路径，用 `**/` 前缀，例如 `**/*auth.json*`、`**/hosts.yml`。修改规则后用离线套件中的 `test_hygiene_rules_exclude_nested_targets` 检查嵌套样例。
