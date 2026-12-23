@@ -825,7 +825,7 @@ class SourceChecks(Fixture):
         result = self.run_command([git, "check-ignore", "--no-index", "-q", blocked])
         self.assertEqual(result.returncode, 0, result.stderr)
 
-  def test_global_gitignore_claude_rules(self):
+  def test_global_gitignore_rules(self):
     git = self.require("git")
     self.ok(self.run_command([git, "init", "-q"]))
     check_ignore = [
@@ -837,6 +837,9 @@ class SourceChecks(Fixture):
       "-q",
     ]
     for allowed in (
+      "src/config.env",
+      "2026/src/main.py",
+      "nested/dist/index.js",
       ".claude/settings.json",
       ".claude/skills/example/SKILL.md",
       ".claude/agents/reviewer.md",
@@ -848,6 +851,15 @@ class SourceChecks(Fixture):
         result = self.run_command([*check_ignore, allowed])
         self.assertEqual(result.returncode, 1, result.stderr)
     for blocked in (
+      "app/.env",
+      "app/.env.example",
+      "app/server.log",
+      "app/server.logs.1",
+      "app/.cursor/config.json",
+      "app/.codegraph/state",
+      "app/.serena/project.yml",
+      "2026.01/report.txt",
+      "nested/.claude/settings_dev.json",
       ".claude/settings.local.json",
       "nested/.claude/settings.local.json",
       ".claude/.cc-writes/",
