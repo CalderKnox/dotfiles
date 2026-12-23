@@ -1,8 +1,10 @@
-# zsh 配置仓库
+# Zsh 函数与依赖速查
 
 **改命令看 [aliases.zsh](aliases.zsh)，改选择器看 [fzf.zsh](fzf.zsh)，改工具链路径和补全看 [sdk.zsh](sdk.zsh)。** 三者按此顺序加载：先确定 `$EDITOR`，再绑定 `Ctrl-G`，最后注册依赖 Zim 的补全。目标环境为 Apple Silicon macOS、Homebrew（`/opt/homebrew`）和 Zsh 5.9。
 
 [文档索引](../../README.md) · [Shell 启动链路](../../docs/shell.md) · [维护指南](../../docs/maintenance.md)
+
+命令已加载但执行失败时，先查[使用限制](#注意事项)。若提示找不到外部程序，再核对[依赖清单](#依赖清单)。
 
 ## 函数速查
 

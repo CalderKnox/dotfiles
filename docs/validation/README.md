@@ -10,7 +10,7 @@ python3 docs/validation/check.py --strict
 
 从仓库根目录执行。需要 Python 3.11+、zsh、fish、luac、git、chezmoi、ssh、sh、tmux 和 Neovim。先看结果末尾：用例数应大于零，命令退出码应为零，且没有跳过项。**只看到 `OK` 不够**：普通模式允许跳过缺失的依赖，`--strict` 会因此返回非零。
 
-[TOC]
+[定位 CI 失败阶段](#主要验收入口) · [复现历史故障](#历史对照negative-controls) · [确认检查范围](#验证边界)
 
 ## 主要验收入口
 

@@ -4,7 +4,7 @@
 
 [文档索引](../README.md) · [Zsh 函数速查](../dot_config/zsh/README.md) · [维护指南](maintenance.md)
 
-[TOC]
+[启动异常](#启动链路) · [别名失效](#双侧别名与运行环境) · [选择器异常](#fzf-集成要点fzfzsh) · [更新后验证](#更新与验证)
 
 ## 双侧别名与运行环境
 

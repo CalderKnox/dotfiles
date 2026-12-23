@@ -8,8 +8,6 @@
 | 更新已有环境 | 先读 [Unreleased](CHANGELOG.md#unreleased)，再按[维护指南](docs/maintenance.md)同步 | 本机差异已处理，旧版配置已备份 |
 | 修改或贡献配置 | 查[源文件映射](docs/layout.md)，改源文件并运行[离线验证](docs/validation/README.md) | 检查通过，暂存区只包含本次改动 |
 
-[TOC]
-
 ## 快速开始
 
 准备好 Homebrew、chezmoi 和[启动依赖](docs/getting-started.md)后，在新机器上初始化。已有源目录时跳过第一行；使用自己的副本时替换仓库地址。

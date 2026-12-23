@@ -4,7 +4,7 @@
 
 **Apply this directory to install the configuration; launch Neovim to install the plugins.** The first launch needs Git and access to GitHub if lazy.nvim is missing. To check a change without downloading anything, use [offline verification](#offline-verification) instead.
 
-[TOC]
+[Install](#installation) · [Customize or update](#customization-and-updates) · [Verify offline](#offline-verification)
 
 ## Installation
 

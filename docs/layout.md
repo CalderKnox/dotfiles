@@ -11,8 +11,6 @@
 | 哪些目标会被管理？ | `chezmoi managed`、`chezmoi ignored` | 对照[已审阅的目标清单](validation/managed-targets.txt)，逐条检查本机多出或缺少的路径。 |
 | 这次会改什么？ | `chezmoi diff` | 核对内容、链接及权限；有意外差异时暂停应用，按[维护指南](maintenance.md)处理。 |
 
-[TOC]
-
 ## chezmoi 命名约定速查
 
 按路径逐级解读属性。以 `private_dot_ssh/private_config` 为例：`private_dot_ssh` 声明目录 `~/.ssh`，`private_config` 单独声明其中的 `config` 文件。

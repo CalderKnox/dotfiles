@@ -4,8 +4,6 @@
 
 [文档索引](../README.md) · [安装步骤](getting-started.md) · [Shell 启动链路](shell.md)
 
-[TOC]
-
 | 入口 | 启动后进入 | 配置归属 |
 | --- | --- | --- |
 | Ghostty | 登录 Zsh，首个工作目录为 `~/projects` | chezmoi 部署 [config](../dot_config/ghostty/config) |
