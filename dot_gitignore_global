@@ -16,63 +16,57 @@
 #   - 父目录被忽略后，其下文件无法用 `!` 重新包含，必须先否定目录本身
 
 # --- OS / 备份 / 残留 ---
-**/.DS_Store
-**/.AppleDouble
-**/.LSOverride
+.DS_Store
+[Dd]esktop.ini
+Thumbs.db
+*~
+*.bak
+*.tmp
+*.orig
+*.db
+.AppleDouble
+.LSOverride
 ._*
-
-**/[Dd]esktop.ini
-**/Thumbs.db
-**/*~
-**/*.bak
-**/*.tmp
-**/*.orig
-**/*.db
-
 .fuse_hidden*
 .Trash-*/
 .nfs*
-
-# Vim / Neovim
 .*.sw[a-p]
-
-# Emacs
 .\#*
 \#*#
 
 # --- 编辑器 / IDE（目录锚定，只忽略目录本身） ---
-**/.vscode/
-**/.idea/
-**/.cursor/
-**/*.iml
-**/*.swp
-**/*.swo
+.vscode/
+.idea/
+.cursor/
+*.iml
+*.swp
+*.swo
 
 # --- 本地环境变量 ---
-**/.env
-**/.env.*
+.env
+.env.*
 
 # --- 日志 / LaTeX 中间产物 ---
-**/*.log
-**/*.log.*
-**/*.logs
-**/*.logs.*
-**/*.aux
+*.log
+*.log.*
+*.logs
+*.logs.*
+*.aux
 
 # --- Python / 虚拟环境 ---
-**/.venv/
-**/venv/
-**/__pycache__/
-**/*.py[cod]
-**/*.egg-info/
-**/.tox/
-**/.pytest_cache/
-**/.mypy_cache/
-**/.ruff_cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.tox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # --- Node / 缓存 ---
-**/node_modules/
-**/*.cache
+node_modules/
+*.cache
 
 # --- 构建产物（`/` 锚定仓库根目录，避免误伤子目录里正常入库的 dist 等） ---
 /dist/
@@ -83,11 +77,11 @@
 
 # --- Coding agent（若某仓库确需入库这些目录：仓库本地 .gitignore 加 `!` 否定，
 #     或 `git add -f` 强制添加） ---
-**/.pi
-**/.omc
-**/.orca
-**/.codegraph
-**/*.serena
+.omc
+.orca
+.pi
+.codegraph
+*.serena
 **/.claude/settings.local.json
 **/.claude/settings_*.json
 **/.claude/.cc-writes/
@@ -96,4 +90,4 @@
 # 名称含空格
 **/*[ ]*
 # 数字开头且含点的文件或目录名（多为下载/截图残留）
-**/[0-9]*.*
+[0-9]*.*
