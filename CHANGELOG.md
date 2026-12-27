@@ -4,7 +4,10 @@
 
 ## Unreleased
 
-**Check your Git identity, proxy, ignore rules and shell history before applying these changes.** Run `chezmoi diff` after updating the source. If the preview would overwrite local work, [resolve the differences](docs/maintenance.md) before running `chezmoi apply`.
+**Review global Git changes before applying this update.** They affect every repository that uses these settings, not just this checkout. Version directories may expose previously hidden files in `git status`.
+
+1. **Before applying:** run `chezmoi diff`. If local edits would be overwritten, [resolve the differences](docs/maintenance.md) first. Use the checklist below for machine-specific changes.
+2. **After applying:** run `git status --short --untracked-files=all` in affected projects. Review new paths before staging.
 
 | If you use… | What to check before upgrading |
 | --- | --- |
@@ -26,7 +29,7 @@
 ### Changed
 
 - **Shell startup:** Zsh sets case-insensitive completion and disables the selection menu before Zim, so modules can override both. Make `brew` available on the inherited `PATH` if you rely on the Homebrew module.
-- **Editor and terminal:** Ghostty now uses Gruvbox Dark and Neovim uses Gruvbox. Custom Neovim plugins load lazily by default. The [Mason list](dot_config/nvim/lua/plugins/mason.lua) now contains six tools.
+- **Editor and terminal:** Ghostty now uses Gruvbox Dark and Neovim uses Gruvbox. Custom Neovim plugins load lazily by default. The LazyVim news marker advanced to `12201`; this records reading progress, not a plugin upgrade. The [Mason list](dot_config/nvim/lua/plugins/mason.lua) now contains six tools.
 - **Git:** the global author name changed to `calderknox`. The [global ignore rules](dot_gitignore_global) now cover `.env`, `.env.*`, `.cursor/` and `.codegraph/`. Version directories such as `2026.01/` are visible again; `01.csv` and `.env` inside them remain ignored. Under `.claude/`, Git ignores `settings.local.json`, `settings_*.json` and `.cc-writes/` while keeping `settings.json` visible. Git and chezmoi both exclude `xcrun_db`.
 - **Pi:** quiet startup, collapsed changelogs and `clearOnShrink` are enabled. The [Goal limit](dot_pi/agent/pi-goal.json) increased from 100 to 1,000 automatic turns. [Extension changelog baselines](dot_pi/agent/settings.json) were refreshed; they are not package pins.
 - **Validation:** Python 3.11+ is required. The suite discovers runtime test classes, checks tracked key material and credential filenames, and validates Fish sources, Neovim layout, LazyVim extras and required Mason tools directly.

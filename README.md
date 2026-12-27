@@ -1,11 +1,11 @@
 # Dotfiles
 
-这套 [chezmoi](https://www.chezmoi.io/) 配置面向 Apple Silicon Mac，管理从终端、Shell 到编辑器和开发工具的日常环境。**它会改写全局 Git 和 SSH 配置，但不会替你安装应用或迁移凭据。** 第一次使用时，请先核对提交身份和 GitHub 代理。
+这套 [chezmoi](https://www.chezmoi.io/) 配置面向 Apple Silicon Mac，管理从终端、Shell 到编辑器和开发工具的日常环境。**它会改写全局 Git 和 SSH 配置，但不会替你安装应用或迁移凭据。** 首次安装先核对身份与代理；升级时还要检查全局规则会让哪些项目文件重新出现。
 
 | 你要做什么？ | 从这里开始 | 何时可以继续？ |
 | --- | --- | --- |
 | 在新机器上安装 | 按[安装指南](docs/getting-started.md)准备依赖，再[预览部署](#快速开始) | `chezmoi diff` 中的文件、链接和权限都符合预期 |
-| 更新已有环境 | 先读 [Unreleased](CHANGELOG.md#unreleased)，再按[维护指南](docs/maintenance.md)同步 | 本机差异已处理，旧版配置已备份 |
+| 更新已有环境 | 先读 [Unreleased](CHANGELOG.md#unreleased)，再按[维护指南](docs/maintenance.md)同步 | 旧配置已备份，已核对[项目文件可见性](docs/dev-tools.md#新文件未出现在-git-status-中) |
 | 修改或贡献配置 | 查[源文件映射](docs/layout.md)，改源文件并运行[离线验证](docs/validation/README.md) | 检查通过，暂存区只包含本次改动 |
 
 ## 快速开始
