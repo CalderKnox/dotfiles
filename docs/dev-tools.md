@@ -22,11 +22,18 @@ git config --show-origin --get core.excludesfile
 
 ### 新文件未出现在 Git status 中
 
-先在项目根目录运行 `git check-ignore -v -- .env.example 2026.01/report.txt`，把示例换成缺失的路径。输出会给出规则来源、行号和匹配模式。
+**先判断是目录被隐藏，还是文件名命中了规则。** [全局规则](../dot_gitignore_global)允许版本目录，但不会放行目录下的所有文件。
 
-[全局规则](../dot_gitignore_global)会忽略含空格的名称、以数字开头且含点的名称，以及 `.env` 和 `.env.*`。因此 `2026.01/` 下的文件也会消失，`2026/` 则不受这条数字规则影响。
+| 示例路径 | 默认结果 | 原因 |
+| --- | --- | --- |
+| `2026.01/report.txt` | 可见 | 数字开头且含点的目录可以遍历 |
+| `2026.01/01.csv` | 忽略 | 文件名以数字开头且含点 |
+| `2026.01/.env`、`.env.example` | 忽略 | 环境文件及模板默认不共享 |
+| `2026.01 draft/report.txt` | 忽略 | 父目录名含空格 |
 
-如果团队需要共享根目录的环境模板，先确认内容不含凭据，再在项目的 `.gitignore` 中加入 `!/.env.example`。若父目录也被忽略，先放行父目录。最后用 `git status --short --untracked-files=all` 核对新增文件。
+1. **定位**：在项目根目录运行 `git check-ignore -v -- 2026.01/01.csv`，将示例换成实际路径，查看规则来源和行号。
+2. **例外**：确认模板不含凭据后，在项目 `.gitignore` 中加入 `!/.env.example`，只放行根目录模板。若父目录被忽略，先放行父目录。
+3. **验收**：用 `git status --short --untracked-files=all` 确认新增文件符合预期，再按路径暂存。
 
 ## GitHub CLI — `gh`
 

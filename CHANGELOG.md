@@ -9,7 +9,7 @@
 | If you use… | What to check before upgrading |
 | --- | --- |
 | Git or GitHub | Review `user.name`, `user.email` and the GitHub HTTPS proxy in [dot_gitconfig](dot_gitconfig). The proxy expects a listener on `127.0.0.1:7890`. |
-| Shared environment templates or versioned directories | Check new files with `git check-ignore -v -- .env.example 2026.01/report.txt`. Add [project exceptions](docs/dev-tools.md#新文件未出现在-git-status-中) for files intended for review. |
+| Shared environment templates or versioned directories | Review newly visible files under `2026.01/` before staging. For hidden templates or numbered files, [check the matching rule](docs/dev-tools.md#新文件未出现在-git-status-中). |
 | Legacy Zsh history | Back up `.zhistory` and `.zsh_history` before merging entries. Zsh writes to `${ZDOTDIR:-$HOME}/.zsh_history` and leaves the old file untouched. |
 | An older Fish setup | Check for obsolete `conf.d` files before opening a new session. Follow the [migration checklist](docs/maintenance.md#验收清单) to avoid loading both sets of aliases. |
 | pnpm | Install it separately. `update-all pnpm` updates global packages in Zsh; it does not install pnpm. |
@@ -27,7 +27,7 @@
 
 - **Shell startup:** Zsh sets case-insensitive completion and disables the selection menu before Zim, so modules can override both. Make `brew` available on the inherited `PATH` if you rely on the Homebrew module.
 - **Editor and terminal:** Ghostty now uses Gruvbox Dark and Neovim uses Gruvbox. Custom Neovim plugins load lazily by default. The [Mason list](dot_config/nvim/lua/plugins/mason.lua) now contains six tools.
-- **Git:** the global author name changed to `calderknox`. The [global ignore rules](dot_gitignore_global) now cover `.env`, `.env.*`, `.cursor/`, `.codegraph/` and digit-prefixed directories containing a dot. Under `.claude/`, Git ignores `settings.local.json`, `settings_*.json` and `.cc-writes/` while keeping `settings.json` visible. Git and chezmoi both exclude `xcrun_db`.
+- **Git:** the global author name changed to `calderknox`. The [global ignore rules](dot_gitignore_global) now cover `.env`, `.env.*`, `.cursor/` and `.codegraph/`. Version directories such as `2026.01/` are visible again; `01.csv` and `.env` inside them remain ignored. Under `.claude/`, Git ignores `settings.local.json`, `settings_*.json` and `.cc-writes/` while keeping `settings.json` visible. Git and chezmoi both exclude `xcrun_db`.
 - **Pi:** quiet startup, collapsed changelogs and `clearOnShrink` are enabled. The [Goal limit](dot_pi/agent/pi-goal.json) increased from 100 to 1,000 automatic turns. [Extension changelog baselines](dot_pi/agent/settings.json) were refreshed; they are not package pins.
 - **Validation:** Python 3.11+ is required. The suite discovers runtime test classes, checks tracked key material and credential filenames, and validates Fish sources, Neovim layout, LazyVim extras and required Mason tools directly.
 
