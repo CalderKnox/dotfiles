@@ -38,15 +38,19 @@ function jdx --description '后台启动 jadx-gui 反编译 (fish 包装)'
         echo (set_color red)"❌ jadx-gui not found — brew install jadx"(set_color normal)
         return 1
     end
-    jadx-gui $argv >/dev/null 2>&1 &
-    disown (jobs -lp | tail -1) 2>/dev/null
+    nohup jadx-gui $argv >/dev/null 2>&1 &
+    disown $last_pid 2>/dev/null
 end
 
-function scrcpyd --description '后台启动 scrcpy 投屏 (fish 包装)'
+function scr --description '后台启动 scrcpy 投屏 (fish 包装)'
     if not type -q scrcpy
         echo (set_color red)"❌ scrcpy not found — brew install scrcpy"(set_color normal)
         return 1
     end
-    scrcpy $argv >/dev/null 2>&1 &
-    disown (jobs -lp | tail -1) 2>/dev/null
+    nohup scrcpy $argv >/dev/null 2>&1 &
+    disown $last_pid 2>/dev/null
+end
+
+function scrcpyd --wraps scr
+    scr $argv
 end

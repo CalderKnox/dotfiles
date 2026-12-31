@@ -71,6 +71,8 @@ Zsh 的快捷键、候选列表和预览都在 [fzf.zsh](../dot_config/zsh/fzf.z
 
 ## Fish 的角色
 
+
+
 Fish 不读取 Zsh 模块。若切换后只有插件快捷键缺失，先确认已安装 Fisher，再在 Fish 中运行 `fisher update`，根据 [fish_plugins](../dot_config/fish/fish_plugins) 安装或更新 `fzf.fish`、`fzf_zoxide.fish` 等插件。
 
 - [config.fish](../dot_config/fish/config.fish) 从 `~/.config/fish/fisher` 加载插件的函数、补全和启动脚本；交互模式下再初始化 Starship 和 zoxide。不要把插件副本放进仓库的 `functions/`。
