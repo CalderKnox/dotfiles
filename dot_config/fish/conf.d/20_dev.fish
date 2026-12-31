@@ -17,6 +17,7 @@
 # ~~~ github-cli 相关 ~~~
 alias gopen='gh browse'
 alias lg='lazygit'
+alias gwl='git worktree list'
 
 # ~~~ Node.js 工具 ~~~
 # alias ni="npm install"

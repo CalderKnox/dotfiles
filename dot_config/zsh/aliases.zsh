@@ -209,6 +209,7 @@ xargsp() { xargs -P "$(__half_cpu_count)" "$@"; }
 # ~~~ Git 相关 ~~~
 alias gopen='gh browse'                          # 浏览器打开当前仓库
 alias lg='lazygit'
+alias gwl='git worktree list'
 
 # 与 fish 共享的开发快捷入口
 alias pnpi='pnpm install'
