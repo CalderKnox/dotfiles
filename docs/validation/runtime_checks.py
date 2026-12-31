@@ -11,6 +11,17 @@ from check import FISH, FISH_ONLY_ALIASES, FUNCS, ROOT, ZSH, ZSH_INTERACTIVE_ALI
 
 
 class FishRuntime(Fixture):
+  def test_update_all_pnpm_and_error_tail(self):
+    self.stub("pnpm", "print('a\\nb\\nc\\nd\\ne\\nf', file=sys.stderr)\nsys.exit(23)")
+    definition = function_source(FUNCS / "update-all.fish", "update-all", "fish")
+    result = self.shell(definition, "update-all pnpm\n", "fish")
+    self.assertEqual(result.returncode, 1)
+    self.assertEqual(self.calls("pnpm"), [["pnpm", "update", "-g"]])
+    self.assertIn("exit=23", result.stdout)
+    self.assertIn("  b\n  c\n  d\n  e\n  f\n", result.stdout)
+    self.assertNotIn("  a\n", result.stdout)
+    self.assertEqual(list(self.cwd.glob("update-all.*")), [])
+
   def test_repeated_source_continues_without_duplicate_plugin_paths(self):
     config = FISH.parent / "config.fish"
     for source in (config, FISH / "00_env.fish"):
@@ -124,13 +135,13 @@ class FishRuntime(Fixture):
     self.assertIn("1 update(s) failed", result.stdout)
     self.assertIn("pi not found", result.stdout)
 
-  def test_update_all_accepts_rustup_alias_for_rust(self):
+  def test_update_all_accepts_rustup(self):
     self.stub("rustup")
     definition = function_source(FUNCS / "update-all.fish", "update-all", "fish")
     result = self.shell(definition, "update-all rustup\n", "fish", {"TERM": "xterm-256color"})
     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
     self.assertEqual(self.calls("rustup"), [["rustup", "update"]])
-    self.assertIn("✓ rust done", result.stdout)
+    self.assertIn("✓ rustup done", result.stdout)
 
   def test_update_all_zimfw_selected_and_included_by_default(self):
     definition = function_source(FUNCS / "update-all.fish", "update-all", "fish")

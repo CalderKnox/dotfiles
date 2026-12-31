@@ -145,7 +145,7 @@ rm -f "${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix" && exec zsh
 | 需求 | 命令 | 行为 |
 | --- | --- | --- |
 | 只更新指定工具 | `update-all brew mise` | 先验证全部目标名，出现未知名称时不会先更新一部分。 |
-| 沿用当前网络环境全量更新 | `update-all` | Zsh 依次处理 `brew`、`zimfw`、`tldr`、`mise`、`rustup`、`uv`、`pnpm`、`pi`。Fish 不含 `pnpm`，Rust 目标名为 `rust`，也接受 `rustup`。 |
+| 沿用当前网络环境全量更新 | `update-all` | Zsh 和 Fish 依次处理 `brew`、`zimfw`、`tldr`、`mise`、`rustup`、`uv`、`pnpm`、`pi`。Fish 也接受 `rust`。 |
 | 先启用代理再全量更新 | `auto-update` | 调用 `onproxy` 后委托无参的 `update-all`，不转发目标列表。 |
 
 命令缺失计为跳过，不计入已执行数；全部跳过也可能返回成功。实际更新失败时会汇总失败目标并返回非零。排除原因后只重试失败项即可。各工具的具体更新操作见[开发工具指南](dev-tools.md)。

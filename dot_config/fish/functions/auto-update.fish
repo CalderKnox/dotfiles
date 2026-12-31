@@ -10,6 +10,7 @@
 # Author      : Payne
 # =============================================================================
 function auto-update --description "一键更新所有开发环境 (fish 版)"
+    echo "🚀 开始更新 ..."
     onproxy
     update-all
 end

@@ -60,8 +60,8 @@ git config --show-origin --get core.excludesfile
 | 需求 | 命令 | 范围与限制 |
 | --- | --- | --- |
 | 只升级开发工具和 Zim 模块 | `update-all mise zimfw` | Fish 通过非交互 Zsh 调用已安装的 `zimfw.zsh`；升级框架本身另用 `zimfw upgrade` |
-| 更新 pnpm 全局包 | `update-all pnpm` | 仅 Zsh 支持，不安装 pnpm 本身 |
-| 执行全部任务 | `update-all` | 两种 shell 都接受 `brew`、`rustup`、`tldr`、`uv`、`mise`、`pi`、`zimfw`；Fish 也接受 `rust` |
+| 更新 pnpm 全局包 | `update-all pnpm` | Zsh 和 Fish 均支持，不安装 pnpm 本身 |
+| 执行全部任务 | `update-all` | 两种 shell 都接受 `brew`、`rustup`、`tldr`、`uv`、`mise`、`pnpm`、`pi`、`zimfw`；Fish 也接受 `rust` |
 | 开代理后全量更新 | `auto-update` | 代理变量在当前 shell 中保留；不再需要时用 `ofproxy` |
 
 全量更新会执行 Homebrew 升级和清理；仅在检测到 `brew cu` 时才调用它。两种 shell 都会先校验所有目标名，跳过未安装的工具，遇到更新失败则在汇总后返回非零。**全部跳过也会返回零**，请检查 `no runnable targets` 提示。

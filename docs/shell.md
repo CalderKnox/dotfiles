@@ -80,6 +80,6 @@ Fish 不读取 Zsh 模块。若切换后只有插件快捷键缺失，先确认�
 
 ### 包管理更新函数（aliases.zsh）
 
-只更新 Zim 模块用 `update-all zimfw`。要选择多个目标，直接传给 `update-all`；不要传给 `auto-update`，它会尝试开启代理并执行全量更新。两侧都接受 `rustup`，但 [Fish 版](../dot_config/fish/functions/update-all.fish) 将其映射为 `rust`，且不包含 Zsh 的 `pnpm` 目标。更多更新选项见[开发工具链](dev-tools.md)。
+只更新 Zim 模块用 `update-all zimfw`。要选择多个目标，直接传给 `update-all`；不要传给 `auto-update`，它会尝试开启代理并执行全量更新。两侧都接受 `rustup` 和 `pnpm`，Fish 兼容旧名称 `rust`。更多更新选项见[开发工具链](dev-tools.md)。
 
 改动共享别名后，在仓库根目录运行 `python3 docs/validation/check.py --strict`。`test_shell_alias_inventory_parity` 会归一化引号、家目录和进程 ID 等写法再比较两侧定义；`zshsource`、文件操作确认等差异需显式登记。手动检查见[维护指南](maintenance.md)。
