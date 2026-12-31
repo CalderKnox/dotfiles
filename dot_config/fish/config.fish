@@ -6,7 +6,7 @@
 # fish_plugins (managed by fisher, installed under $fisher_path).
 
 if set -q __fish_config_loaded
-    exit
+    return
 end
 set -g __fish_config_loaded
 
@@ -44,6 +44,17 @@ if status is-interactive
             printf '%s\n' $zoxide_init | source
         else
             echo "zoxide initialization failed; output not sourced." >&2
+        end
+    end
+    # Fisher 加载后再绑定 Ctrl-R、Ctrl-T 和 Alt-C，使用 FZF_* 预览设置。
+    if command -q fzf
+        if set -l bindings (command fzf --fish 2>/dev/null)
+            printf '%s\n' $bindings | source
+        end
+    end
+    if command -q direnv; and not functions -q __direnv_export_eval
+        if set -l hook (command direnv hook fish)
+            printf '%s\n' $hook | source
         end
     end
 end

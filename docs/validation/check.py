@@ -304,7 +304,7 @@ class SourceChecks(Fixture):
     conf = sorted(path.stem.removeprefix("dot_") for path in FISH.glob("*.fish"))
     self.assertEqual(
       conf,
-      ["00_env", "01_activate", "10_sys", "20_dev", "21_k8s", "22_rev"],
+      ["00_env", "01_activate", "10_sys", "20_dev", "21_k8s", "22_rev", "23_fzf"],
     )
     self.assertEqual(
       sorted(path.name for path in FISH_COMPLETIONS.glob("*.fish")),

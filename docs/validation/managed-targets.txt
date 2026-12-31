@@ -15,6 +15,7 @@
 .config/fish/conf.d/20_dev.fish
 .config/fish/conf.d/21_k8s.fish
 .config/fish/conf.d/22_rev.fish
+.config/fish/conf.d/23_fzf.fish
 .config/fish/config.fish
 .config/fish/fish_plugins
 .config/fish/functions

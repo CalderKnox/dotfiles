@@ -11,6 +11,82 @@ from check import FISH, FISH_ONLY_ALIASES, FUNCS, ROOT, ZSH, ZSH_INTERACTIVE_ALI
 
 
 class FishRuntime(Fixture):
+  def test_zsh_helpers_are_available_in_fish(self):
+    names = set()
+    for file in ("aliases.zsh", "fzf.zsh"):
+      names.update(re.findall(r"^([\w-]+)\(\) \{", (ZSH / file).read_text(), re.M))
+    self.assertIn("frg", names)
+    self.assertIn("update-all", names)
+    script = f"set -p fish_function_path {shlex.quote(str(FUNCS))}\n"
+    for file in ("10_sys", "20_dev", "22_rev", "23_fzf"):
+      script += f"source {shlex.quote(str(FISH / (file + '.fish')))}\n"
+    script += "for name in " + " ".join(sorted(names)) + "\n functions -q $name; or echo $name\nend\ntrue\n"
+    self.assertEqual(self.ok(self.shell("", script, "fish")), "")
+
+  def test_fzf_helper_arguments_match_zsh(self):
+    for name in ("rg", "fd", "lsof", "tmux"):
+      self.stub(name)
+    self.stub("fzf", "sys.stdin.read()")
+    commands = ["frg 'two words'", "flf", "fluser 'a b'", "flnet", "find_large_files 9M", "ftm 'a b'"]
+    script = "\n".join(commands) + "\n"
+    traces = []
+    for shell, path in (("zsh", ZSH / "fzf.zsh"), ("fish", FISH / "23_fzf.fish")):
+      self.trace.unlink(missing_ok=True)
+      source = f"alias tmux='tmux -2'\nsource {shlex.quote(str(path))}\n"
+      self.ok(self.shell(source, script, shell))
+      # Pipeline stages can start in either order.
+      traces.append({name: self.calls(name) for name in ("rg", "fd", "lsof", "fzf", "tmux")})
+    for name, calls in traces[0].items():
+      self.assertTrue(calls, name)
+      self.assertEqual(calls, traces[1][name], name)
+
+  def test_shell_startup_path_sdk_and_fzf(self):
+    home = Path(self.env["HOME"])
+    for directory in ("bin", ".local/bin", ".cargo/bin", ".krew/bin", ".local/share/go/bin",
+                      "brew/opt/rustup/bin", "brew/share/android-ndk", ".zim", ".config"):
+      (home / directory).mkdir(parents=True, exist_ok=True)
+    (home / ".config/zsh").symlink_to(ZSH)
+    (home / ".zim/zimfw.zsh").write_text("# offline\n")
+    (home / ".zim/init.zsh").write_text("# offline\n")
+    for name in ("starship", "zoxide", "mise", "fd", "direnv", "fzf"):
+      self.stub(name, "print('# offline')", home / "bin")
+    env = {"HOMEBREW_PREFIX": str(home / "brew"), "TERM": "xterm-256color"}
+    keys = ("PATH", "ANDROID_NDK_HOME", "GOPATH", "GOBIN", "GOPROXY", "PNPM_HOME",
+            "FZF_DEFAULT_COMMAND", "FZF_CTRL_T_COMMAND", "FZF_ALT_C_COMMAND",
+            "FZF_DEFAULT_OPTS", "FZF_CTRL_T_OPTS", "FZF_CTRL_R_OPTS", "FZF_ALT_C_OPTS")
+    dump = 'printf "%s\\0" ' + " ".join(f'"${key}"' for key in keys)
+    fish = "".join(f"source {shlex.quote(str(path))}\n" for path in sorted(FISH.glob("*.fish")))
+    fish += f"source {shlex.quote(str(FISH.parent / 'config.fish'))}\n"
+    zsh = f"source {shlex.quote(str(ZSH / 'dot_zshrc'))}\n"
+    def values(tool, flags, source):
+      result = self.run_command([self.require(tool), *flags, source + dump], env=env)
+      return dict(zip(keys, self.ok(result).split("\0")))
+    expected = values("zsh", ["-dfic"], zsh)
+    actual = values("fish", ["--no-config", "--private", "-ic"], fish)
+    self.assertEqual(actual["PATH"].split(":")[0], str(home / "Library/pnpm/bin"))
+    for key in keys:
+      with self.subTest(key=key):
+        if key.endswith("_OPTS"):
+          self.assertEqual(shlex.split(actual[key], comments=True), shlex.split(expected[key], comments=True))
+        else:
+          self.assertEqual(actual[key], expected[key])
+
+  def test_fzf_process_selection_validates_every_row(self):
+    source = f"source {shlex.quote(str(FISH / '23_fzf.fish'))}\n"
+    self.stub("fzf", "print(os.environ['ROWS'])")
+    self.stub("ps")
+    self.stub("lsof")
+    source += "function kill\n string join , -- $argv\nend\n"
+    for command, signal in (("fkill -TERM", "-TERM"), ("flkill", "-9")):
+      for last in ("42", "0", "-2", "PID"):
+        result = self.shell(source, command + "\n", "fish", {"ROWS": "a 42 x\nb 42 x\nc " + last + " x"})
+        if last == "42":
+          self.assertIn(f"{signal},--,42\n", self.ok(result))
+        else:
+          self.assertEqual(result.returncode, 1)
+          self.assertIn("Invalid PID", result.stderr)
+          self.assertNotIn(",--,", result.stdout)
+
   def test_backup_names_and_collision(self):
     self.stub("date", "print('20260101_000000')")
     definition = function_source(FUNCS / "bak.fish", "bak", "fish")

@@ -71,7 +71,9 @@ Zsh 的快捷键、候选列表和预览都在 [fzf.zsh](../dot_config/zsh/fzf.z
 
 ## Fish 的角色
 
+[23_fzf.fish](../dot_config/fish/conf.d/23_fzf.fish) 提供与 Zsh 相同的搜索、预览和八个辅助函数。交互启动时在 Fisher 之后加载 `fzf --fish`，用 `bind ctrl-r`、`bind ctrl-t` 和 `bind alt-c` 检查绑定。Tab 仍由 Fish 原生补全处理。
 
+两侧均可用 `gwl` 列出 Git 工作树，用 `scr` 启动投屏。Fish 兼容 `scrcpyd`。`bak file.txt` 生成 `file_YYYYmmdd_HHMMSS.txt`，同名备份已存在时跳过。
 
 Fish 不读取 Zsh 模块。若切换后只有插件快捷键缺失，先确认已安装 Fisher，再在 Fish 中运行 `fisher update`，根据 [fish_plugins](../dot_config/fish/fish_plugins) 安装或更新 `fzf.fish`、`fzf_zoxide.fish` 等插件。
 
