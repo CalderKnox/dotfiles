@@ -45,7 +45,7 @@ Zsh 的快捷键、候选列表和预览都在 [fzf.zsh](../dot_config/zsh/fzf.z
 
 快捷键失效时，先用 `command -v fzf` 确认实际执行的程序。模块依次探测 `/opt/homebrew/opt/fzf`、`/usr/local/opt/fzf`、`~/.fzf`、`/usr`，只把缺少的 `bin` 目录**追加**到 `PATH`，不会覆盖排在前面的版本。
 
-`${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix` 缓存安装前缀；缓存指向的程序不可执行时会重新探测。Zim 也声明了 fzf 模块，`fzf.zsh` 只在 `fzf --zsh` 成功时加载输出，`dot_zshrc` 不再重复执行。
+`${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix` 缓存安装前缀；缓存指向的程序不可执行时会重新探测。Zim 的 `zimfw/fzf` 初始化键位和补全，`fzf.zsh` 负责搜索和预览选项。
 
 ### fzf-tab
 

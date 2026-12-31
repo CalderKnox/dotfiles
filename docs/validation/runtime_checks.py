@@ -307,7 +307,7 @@ class ZshRuntime(Fixture):
   def test_failed_zsh_initializers_are_not_executed(self):
     rc = (ZSH / "dot_zshrc").read_text()
     start = rc.index("# init（逐项守卫")
-    fragment = rc[start : rc.index("# fzf 的键位", start)]
+    fragment = rc[start : rc.index("unset _init", start)]
     definitions = "\n".join(
       name + '() { print -r -- "typeset -g UNSAFE_INIT=executed"; return 23; }'
       for name in ("starship", "zoxide", "mise")

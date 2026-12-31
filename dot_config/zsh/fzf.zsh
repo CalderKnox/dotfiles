@@ -5,7 +5,7 @@
 #               Ctrl-R/Ctrl-T/Alt-C 定制，以及 frg/fkill/ftm/fl* 等交互式函数
 # Usage       : 由 ~/.zshrc source 加载；必须在 aliases.zsh 之后（依赖其导出的
 #               $EDITOR——Ctrl-G 绑定在 source 时展开）、在 sdk.zsh 之前
-# Guards      : 前缀探测带缓存与自愈；fzf 初始化与补全均 command -v 守卫
+# Guards      : 前缀探测带缓存与自愈，键位和补全由 zimfw/fzf 初始化
 # Depends     : 必需 fzf、fzf-tab；主力 fd（FZF_DEFAULT_COMMAND 缺失时回退 rg，
 #               find_large_files 缺失时回退 find）；预览用 bat/lsd
 # Author      : Payne
@@ -52,10 +52,6 @@ fi
 if [[ -n "${FZF_PREFIX:-}" && -x "$FZF_PREFIX/bin/fzf" && ":$PATH:" != *":$FZF_PREFIX/bin:"* ]]; then
     export PATH="${PATH:+$PATH:}$FZF_PREFIX/bin"
 fi
-
-# 唯一初始化点：fzf 键位/补全（带守卫；dot_zshrc 不再重复 eval，避免双重加载）
-if command -v fzf >/dev/null 2>&1 && _fzf_init="$(fzf --zsh)"; then eval "$_fzf_init"; fi
-unset _fzf_init
 
 # -----------------------------------------------------------------------------
 # 2. 文件/目录列表命令（fd 为主，rg 兜底）

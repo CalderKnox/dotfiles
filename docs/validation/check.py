@@ -1538,7 +1538,7 @@ class FzfPrefix(Fixture):
     self.manual = Path(self.env["HOME"]) / ".fzf"
     source = (ZSH / "fzf.zsh").read_text()
     start = source.index("FZF_PREFIX_CACHE=")
-    end = source.index("# 唯一初始化点")
+    end = source.index("typeset -a _fzf_fd_exclude_args", start)
     self.probe = source[start:end]
     # Replace only installation constants, not the discovery algorithm;
     # never create/remove files in the real Homebrew prefix.

@@ -40,7 +40,7 @@
 
 | 症状 | 先检查 |
 | --- | --- |
-| `Ctrl-R`、`Ctrl-T`、`Alt-C` 不能打开选择器 | `fzf` 是否可执行，`fzf --zsh` 是否成功。Zim 和 `fzf.zsh` 都有初始化入口，不要再往 `.zshrc` 添加一份。 |
+| `Ctrl-R`、`Ctrl-T`、`Alt-C` 不能打开选择器 | 检查 `fzf` 是否可执行、`zimfw/fzf` 是否加载。重复执行 `fzf --zsh` 的输出会覆盖 fzf-tab 的 Tab 绑定。 |
 | 选择器可用，只有 `Tab` 补全菜单失效 | [dot_zimrc](dot_zimrc) 中 `completion` 是否先于 `Aloxaf/fzf-tab` 加载。后者由 Zim 管理，要求能找到 `fzf`。 |
 | pnpm、Docker、kubectl 都没有补全 | 先检查 Zim 是否完成 `compinit`、提供 `compdef`。`sdk.zsh` 找不到 `compdef` 时跳过相关注册。 |
 
