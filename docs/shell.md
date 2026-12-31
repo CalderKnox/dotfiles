@@ -15,7 +15,7 @@
 | 修改开发快捷命令 | [aliases.zsh](../dot_config/zsh/aliases.zsh) | [20_dev.fish](../dot_config/fish/conf.d/20_dev.fish) |
 | 修改 Kubernetes 入口 | `aliases.zsh` 定义别名，[sdk.zsh](../dot_config/zsh/sdk.zsh) 提供着色和补全 | [21_k8s.fish](../dot_config/fish/conf.d/21_k8s.fish) |
 
-**切换 shell 后，不要假定仍有删除或覆盖确认。** 交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名，Fish 中这三个别名仍停用。Fish 的应用别名在非交互 fish 中也定义，覆盖常用系统命令的别名则仅在交互模式定义。
+交互式 Zsh 和 Fish 均启用 `rm`/`cp`/`mv` 的 `-i` 确认。Fish 的应用别名在非交互 fish 中也定义，覆盖常用系统命令的别名则仅在交互模式定义。
 
 - **目录操作**：两侧都能用 `mkcd <目录>` 创建目录并进入，或用 `mkcode <目录>` 创建目录并调用 VS Code 的 `code` 命令打开。已有目录也可用。需要独立的临时目录时，运行 `mktd` 创建并进入。
 - **开发命令**：两侧共享 Go、Maven、pip、pnpm、Cargo 和数据库快捷别名（共 29 个）。`ruff_auto [dir]` 默认处理当前目录。Fish 独有的 `pip_tsinghua_mirror 包名` 仅为本次安装指定清华镜像。

@@ -339,9 +339,9 @@ class SourceChecks(Fixture):
         self.assertNotIn(name, zsh_aliases)
         self.assertEqual(fish_aliases.pop(name, None), target)
     for name, target in ZSH_INTERACTIVE_ALIASES.items():
-      with self.subTest(zsh_only=name):
-        self.assertNotIn(name, fish_aliases)
-        self.assertEqual(zsh_aliases.pop(name, None), target)
+      with self.subTest(interactive=name):
+        self.assertEqual(fish_aliases[name], target)
+        self.assertEqual(zsh_aliases[name], target)
     self.assertEqual(alias_parity_drifts(fish_aliases, zsh_aliases, ALIAS_DIVERGENCES), [])
 
     # 反证：合成一对清单，分别制造“单侧多出别名”和“同名异值”，比较器必须报出两种漂移。
@@ -540,8 +540,7 @@ class SourceChecks(Fixture):
       pattern = rf"^[ \t]*alias {re.escape(alias)}="
       self.assertIsNotNone(re.search(pattern, fish_sys, re.MULTILINE))
       self.assertIsNotNone(re.search(pattern, zsh_aliases, re.MULTILINE))
-    self.assertIn("交互式 Zsh 启用 `rm`/`cp`/`mv` 的 `-i` 别名", shell_docs)
-    self.assertIn("Fish 中这三个别名仍停用", shell_docs)
+    self.assertIn("交互式 Zsh 和 Fish 均启用 `rm`/`cp`/`mv` 的 `-i` 确认", shell_docs)
     self.assertIn("应用别名在非交互 fish 中也定义", shell_docs)
     fish = self.require("fish")
     for relative, alias in (
