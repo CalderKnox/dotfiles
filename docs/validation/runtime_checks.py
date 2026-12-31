@@ -11,6 +11,19 @@ from check import FISH, FISH_ONLY_ALIASES, FUNCS, ROOT, ZSH, ZSH_INTERACTIVE_ALI
 
 
 class FishRuntime(Fixture):
+  def test_backup_names_and_collision(self):
+    self.stub("date", "print('20260101_000000')")
+    definition = function_source(FUNCS / "bak.fish", "bak", "fish")
+    for filename, backup in ((".env", ".env_20260101_000000"), ("a b.tar.gz", "a b.tar_20260101_000000.gz")):
+      (self.cwd / filename).write_text("first")
+      command = "bak " + shlex.quote(filename) + "\n"
+      self.ok(self.shell(definition, command, "fish"))
+      (self.cwd / filename).write_text("second")
+      result = self.shell(definition, command, "fish")
+      self.ok(result)
+      self.assertIn("already exists", result.stderr)
+      self.assertEqual((self.cwd / backup).read_text(), "first")
+
   def test_update_all_pnpm_and_error_tail(self):
     self.stub("pnpm", "print('a\\nb\\nc\\nd\\ne\\nf', file=sys.stderr)\nsys.exit(23)")
     definition = function_source(FUNCS / "update-all.fish", "update-all", "fish")
@@ -118,7 +131,7 @@ class FishRuntime(Fixture):
     result = self.shell(definition, "bak missing -leading.txt\n", "fish", {"TERM": "xterm-256color"})
     self.assertEqual(result.returncode, 1)
     self.assertNotIn("Backed up", result.stdout)
-    self.assertEqual(self.calls("cp"), [["cp", "-f", "--", "-leading.txt", "-leading.txt.20260101_000000.bak"]])
+    self.assertEqual(self.calls("cp"), [["cp", "-f", "--", "-leading.txt", "./-leading_20260101_000000.txt"]])
 
   def test_update_all_mixed_results_continue_and_propagate_failure(self):
     self.stub("uv", "sys.exit(23)")
