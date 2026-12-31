@@ -602,9 +602,9 @@ class SourceChecks(Fixture):
     ):
       self.assertIn(truthful_statement, setup_docs)
     zsh_rc_source = (ROOT / "dot_config/zsh/dot_zshrc").read_text()
-    fish_env_source = (ROOT / "dot_config/fish/conf.d/00_env.fish").read_text()
+    fish_env_source = (FISH / "00_env.fish").read_text() + (FISH / "01_activate.fish").read_text()
     self.assertIn('[[ -d "$HOME/.cargo/bin"', zsh_rc_source)
-    self.assertIn("test -d ~/.cargo/bin; and fish_add_path -g ~/.cargo/bin", fish_env_source)
+    self.assertIn("fish_add_path --path ~/.cargo/bin", fish_env_source)
     self.assertIsNone(re.search(r"^\s*(?:source|\.)\s+.*\.cargo/env", zsh_rc_source, re.MULTILINE))
     self.assertIsNone(re.search(r"^\s*source\s+.*\.cargo/env", fish_env_source, re.MULTILINE))
     fish_k8s = (ROOT / "dot_config/fish/conf.d/21_k8s.fish").read_text()

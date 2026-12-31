@@ -152,7 +152,7 @@ rm -f "${ZDOTDIR:-$HOME}/.cache/zsh/fzf_prefix" && exec zsh
 
 ### Go / Python 路径强绑定个人环境
 
-Zsh 的 [sdk.zsh](../dot_config/zsh/sdk.zsh) 和 Fish 的 [00_env.fish](../dot_config/fish/conf.d/00_env.fish) 都设置 `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`。如需更换路径或镜像，请两边一起改。`sdk.zsh` 中的 `uv` 镜像示例是注释，不是当前生效的配置。
+Zsh 的 [sdk.zsh](../dot_config/zsh/sdk.zsh) 和 Fish 的 [01_activate.fish](../dot_config/fish/conf.d/01_activate.fish) 都设置 `GOPATH=~/.local/share/go`、`GOPROXY=https://goproxy.cn,direct`。如需更换路径或镜像，请两边一起改。`sdk.zsh` 中的 `uv` 镜像示例是注释，不是当前生效的配置。
 
 ### `$HOME` 与仓库出现漂移（`diff` 有输出）
 
