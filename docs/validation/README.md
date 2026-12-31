@@ -14,14 +14,14 @@ python3 docs/validation/check.py --strict
 
 ## 主要验收入口
 
-[CI 工作流](../../.github/workflows/ci.yaml)先并行运行 `test` 与 `verify`，再评估和复核结果。失败时先查最早失败的作业与对应日志，不要只看最后一行。
+[CI 工作流](../../.github/workflows/ci.yaml)在主分支推送、拉取请求、合并队列和手动触发时运行。`test`、`verify`、`evaluate` 并行执行，`confirm` 核对证据，`accept` 汇总放行。失败时先查最早失败的作业与对应日志，不要只看最后一行。
 
 | 阶段 | 要回答的问题 | 排查入口 |
 | --- | --- | --- |
-| `test` 测试 | 当前源码和运行时行为是否符合预期？ | `check.log`，对照[源码检查](check.py)与[运行时回归](runtime_checks.py) |
-| `verify` 验证 | 工作流、真实 fzf 行为及文档命令是否一致？ | `actionlint -color`、[原生 fzf](#原生-fzf-行为)、`entrypoints.log` |
-| `evaluate` 评估 | 上游证据属于本次提交吗？旧缺陷还能被检出吗？ | `upstream.log` 与[历史对照](#历史对照negative-controls) |
-| `confirm` 确认 | 日志和结果是否齐全？部署边界与文档链接是否仍成立？ | `chain.log`、`confirm.log` 和[目标清单](managed-targets.txt) |
+| `test` 测试 | 当前源码、[部署边界](managed-targets.txt)、文档入口与隔离运行时是否符合预期？ | `check.log`，对照[源码检查](check.py)与[运行时回归](runtime_checks.py) |
+| `verify` 验证 | 工作流语法和真实 fzf 行为是否正确？ | `actionlint -color` 的 `actionlint.log` 与[原生 fzf](#原生-fzf-行为) 的 `fzf.log` |
+| `evaluate` 评估 | 旧缺陷是否全部复现？ | `negative_controls.log` 与[历史对照](#历史对照negative-controls) |
+| `confirm` 确认 | 三份证据是否属于本次提交，且日志、计数与结果一致？ | `confirm-evidence` 中的 `chain.log` 与 `result.json` |
 | `accept` 验收 | 前四个作业与各自的结果记录是否全部成功？ | `acceptance.json` 按阶段列出作业结果与证据状态 |
 
 文档检查会核对 README 索引、CI 入口命令，以及各篇指南和更新日志中的相对链接。链接到小节时，使用 `[说明](文件.md#标题锚点)` 形式；改标题后记得更新引用。检查不访问外部网址。
